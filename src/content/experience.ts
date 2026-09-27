@@ -1,0 +1,61 @@
+import type { Experience } from "./schema";
+
+/** SAMPLE CONTENT — Contoso / Fabrikam / Northwind are well-known fictional companies. Newest first. */
+export const experience = [
+  {
+    id: "contoso",
+    kind: "work",
+    organization: "Contoso Ltd.",
+    title: "Software Engineer",
+    location: "Remote",
+    start: "2025-05",
+    end: "present",
+    url: "https://example.com/contoso",
+    summary: "Product engineer on a six-person team shipping a learning platform and its payments stack.",
+    highlights: [
+      "Rebuilt the customer dashboard, video player and progress tracking from a bare landing page.",
+      "Integrated two payment gateways with webhook signature checks and row-level locking.",
+      "Owned service dashboards and alerts; wrote the runbooks for the two noisiest incidents.",
+    ],
+    stack: ["Next.js", "Node.js", "PostgreSQL", "Datadog"],
+  },
+  {
+    id: "fabrikam",
+    kind: "work",
+    organization: "Fabrikam, Inc.",
+    title: "Full-stack Engineering Intern",
+    location: "Remote",
+    start: "2024-06",
+    end: "2024-12",
+    summary: "Moved an internal tool off a hosted BaaS and built its admin dashboard.",
+    highlights: [
+      "Migrated the primary datastore with a dual-write window and zero data loss.",
+      "Shipped an admin dashboard used daily by the operations team.",
+    ],
+    stack: ["React", "Express", "MongoDB"],
+  },
+  {
+    id: "northwind",
+    kind: "work",
+    organization: "Northwind Traders",
+    title: "Frontend Intern",
+    location: "Remote",
+    start: "2023-06",
+    end: "2023-08",
+    summary: "Built React components and REST routes for an internal storefront.",
+    highlights: ["Delivered 10+ reusable components and the API routes behind them."],
+    stack: ["React", "Node.js"],
+  },
+  {
+    id: "example-university",
+    kind: "education",
+    organization: "Example Institute of Technology",
+    title: "B.Tech, Computer Science",
+    location: "Somewhere",
+    start: "2021-08",
+    end: "2025-05",
+    summary: "Operating systems, DBMS, networks. Too many hours on competitive programming.",
+    highlights: [],
+    stack: [],
+  },
+] satisfies Experience[];

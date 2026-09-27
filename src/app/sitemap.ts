@@ -1,0 +1,18 @@
+import type { MetadataRoute } from "next";
+import { content } from "@/content";
+import { siteUrl } from "@/lib/utils";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = siteUrl();
+  const now = new Date();
+  return [
+    { url: base, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    ...content.projects.map((p) => ({
+      url: `${base}/work/${p.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: p.featured ? 0.8 : 0.6,
+    })),
+    { url: `${base}/stats`, lastModified: now, changeFrequency: "weekly", priority: 0.3 },
+  ];
+}

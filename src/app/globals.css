@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+/* Dark is the default; light is opt-in via data-theme="light" (set before paint by an inline script). */
+@custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* ------------------------------------------------------------------ tokens */
+
+:root {
+  /* ▼ The accent. Change this one line to re-theme the whole site (both modes derive from it). */
+  --accent: oklch(0.74 0.16 52);
+
+  /* Dark theme (default) */
+  --bg: oklch(0.155 0.004 270);
+  --bg-subtle: oklch(0.175 0.004 270);
+  --surface: oklch(0.195 0.005 270);
+  --surface-2: oklch(0.225 0.006 270);
+  --surface-3: oklch(0.26 0.007 270);
+  --border: oklch(0.275 0.006 270);
+  --border-strong: oklch(0.36 0.008 270);
+  --fg: oklch(0.965 0.003 270);
+  --fg-muted: oklch(0.74 0.01 270);
+  --fg-subtle: oklch(0.64 0.012 270);
+  --accent-text: var(--accent);
+  --accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+  --accent-glow: color-mix(in oklch, var(--accent) 55%, transparent);
+  --on-accent: oklch(0.17 0.01 60);
+  --ok: oklch(0.8 0.16 152);
+  --ok-soft: color-mix(in oklch, var(--ok) 14%, transparent);
+  --warn: oklch(0.84 0.15 85);
+  --err: oklch(0.7 0.19 25);
+  --err-soft: color-mix(in oklch, var(--err) 14%, transparent);
+  --grid-line: oklch(1 0 0 / 0.045);
+  --shadow: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 12px 32px -12px oklch(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: oklch(0.987 0.002 270);
+  --bg-subtle: oklch(0.972 0.003 270);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.965 0.003 270);
+  --surface-3: oklch(0.935 0.004 270);
+  --border: oklch(0.905 0.004 270);
+  --border-strong: oklch(0.83 0.006 270);
+  --fg: oklch(0.2 0.01 270);
+  --fg-muted: oklch(0.44 0.012 270);
+  --fg-subtle: oklch(0.5 0.012 270);
+  /* Same hue, darkened for ≥4.5:1 text contrast on a light background. */
+  --accent-text: color-mix(in oklch, var(--accent) 58%, black);
+  --accent-soft: color-mix(in oklch, var(--accent) 14%, transparent);
+  --accent-glow: color-mix(in oklch, var(--accent) 45%, transparent);
+  --on-accent: oklch(0.17 0.01 60);
+  --ok: oklch(0.52 0.14 152);
+  --warn: oklch(0.58 0.14 70);
+  --err: oklch(0.55 0.2 25);
+  --grid-line: oklch(0 0 0 / 0.05);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.04), 0 12px 32px -16px oklch(0 0 0 / 0.18);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --color-err-soft: var(--err-soft);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Type scale: ~1.25 ratio for body sizes, fluid for display sizes. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.045em;
+  --text-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h2: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.015em;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-panel: var(--shadow);
+
+  --animate-blink: blink 1.06s steps(1, end) infinite;
+  --animate-pulse-ring: pulse-ring 1.8s var(--ease-out-expo) infinite;
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+}
+
+/* ------------------------------------------------------------------- base */
+
+@layer base {
+  * { border-color: var(--border); }
+
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection { background: var(--accent-soft); color: var(--fg); }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Numbers line up in every table, counter and metric. */
+  .font-mono, code, kbd, samp, pre { font-variant-numeric: tabular-nums slashed-zero; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+/* -------------------------------------------------------------- utilities */
+
+@utility container-page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) { padding-inline: 1.5rem; }
+  @media (width >= 64rem) { padding-inline: 2rem; }
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@utility panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
+}
+
+/* Ambient packets on diagram edges — CSS only, so they cost no JS and stop under reduced motion. */
+@keyframes travel {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+/* Theme switch: the new theme is revealed by a circle animated from JS (see lib/theme.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* Header gains its border + surface once the page scrolls — a scroll-driven CSS animation, zero JS. */
+@keyframes header-scrolled {
+  to { border-bottom-color: var(--border); background-color: color-mix(in oklch, var(--bg) 85%, transparent); }
+}
+@supports (animation-timeline: scroll()) {
+  .header-shell {
+    animation: header-scrolled linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 64px;
+  }
+}
+
+/* ------------------------------------------------------------- data viz */
+/* Categorical slots in fixed order (validated palette; light + dark stepped separately).
+   Sequential ramps derive from --accent so they re-theme with it. */
+:root {
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-other: var(--border-strong);
+  /* One hue, stepped by alpha: mixing toward the surface would drift the hue. */
+  --heat-0: var(--surface-3);
+  --heat-1: color-mix(in oklch, var(--accent) 28%, transparent);
+  --heat-2: color-mix(in oklch, var(--accent) 50%, transparent);
+  --heat-3: color-mix(in oklch, var(--accent) 75%, transparent);
+  --heat-4: var(--accent);
+  --seq-1: color-mix(in oklch, var(--accent) 35%, transparent);
+  --seq-2: color-mix(in oklch, var(--accent) 65%, transparent);
+  --seq-3: var(--accent);
+}
+:root[data-theme="light"] {
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --heat-0: var(--surface-3);
+  --heat-1: color-mix(in oklch, var(--accent-text) 25%, transparent);
+  --heat-2: color-mix(in oklch, var(--accent-text) 50%, transparent);
+  --heat-3: color-mix(in oklch, var(--accent-text) 75%, transparent);
+  --heat-4: var(--accent-text);
+  --seq-1: color-mix(in oklch, var(--accent-text) 35%, transparent);
+  --seq-2: color-mix(in oklch, var(--accent-text) 65%, transparent);
+  --seq-3: var(--accent-text);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes palette-in {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
