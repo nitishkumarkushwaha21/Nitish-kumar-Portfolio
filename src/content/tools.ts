@@ -24,9 +24,9 @@ export const tools: Tool[] = [
   {
     slug: "vantage-patterns",
     title: "Vantage pattern skill",
-    summary: "A reusable skill for Claude Code and Cursor that enforces the patterns already used in Vantage.",
-    outcome: "Later changes stay consistent with the React, Python, and Docker codebase.",
-    stack: ["Claude Code", "Cursor", "React", "Python", "Docker"],
+    summary: "A reusable skill for Claude Code and Cursor while building Vantage, a US real-estate product on PostgreSQL.",
+    outcome: "Later changes stay consistent with the React, Python, Docker, and PostgreSQL codebase.",
+    stack: ["Claude Code", "Cursor", "React", "Python", "PostgreSQL", "Docker"],
     links: [],
   },
   {

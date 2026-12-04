@@ -30,7 +30,7 @@ export const projects = [
         nodes: [
           { id: "client", label: "Checkout", sublabel: "web + mobile", kind: "client", col: 0, row: 1 },
           { id: "api", label: "App server", sublabel: "price from database", kind: "service", col: 1.4, row: 1 },
-          { id: "razorpay", label: "Razorpay", sublabel: "primary gateway", kind: "external", col: 2.9, row: 0.15 },
+          { id: "razorpay", label: "Razorpay", sublabel: "primary gateway", kind: "external", col: 2.9, row: 0.15, fails: true },
           { id: "cashfree", label: "Cashfree", sublabel: "backup gateway", kind: "external", col: 2.9, row: 1.85 },
           { id: "zoho", label: "Zoho Books", sublabel: "GST invoices", kind: "external", col: 4.3, row: 0.15 },
         ],
@@ -38,10 +38,11 @@ export const projects = [
           { from: "client", to: "api", label: "HTTPS" },
           { from: "api", to: "razorpay" },
           { from: "api", to: "cashfree" },
+          { from: "razorpay", to: "cashfree", label: "failover", dashed: true, arc: true },
           { from: "razorpay", to: "zoho", label: "n8n · Zoho Flow" },
         ],
-        request: ["client", "api", "cashfree", "api", "client"],
-        caption: "One checkout. The server picks the price, then calls the gateway. Invoices are raised from Razorpay into Zoho Books.",
+        request: ["client", "api", "razorpay", "cashfree", "api", "client"],
+        caption: "Checkout reaches Razorpay first. That charge fails, and the same request arcs across to Cashfree.",
       },
       decision: {
         title: "A bare HTML page to get our code out of the way",
@@ -63,7 +64,7 @@ export const projects = [
     title: "AI chat onboarding",
     tagline: "Profiles that failed after a finished chat",
     summary:
-      "Users could finish the AI chat and still not get a profile. Datadog replays, backend logs, and MongoDB showed duplicate sessions and a 30-second host timeout.",
+      "Users could finish the AI chat and still not get a profile. I traced duplicate sessions and a 30-second host timeout, then fixed session creation, id consistency, recovery of saved AI data, and the long request.",
     year: 2026,
     role: "Software Developer 1 · Bigintsolutions",
     featured: true,
@@ -96,14 +97,14 @@ export const projects = [
       },
       decision: {
         title: "Follow the session id across the whole journey",
-        body: "I lined up Datadog session replays, backend logs, and MongoDB. Concurrent requests were creating a second chat session for the same user. The model output was stored on one session, and the profile API sometimes asked for the other one. Separate from that, requests that outlived Heroku's 30-second limit failed even when the data was already saved.",
+        body: "I lined up Datadog session replays, backend logs, and MongoDB. Concurrent requests were creating a second chat session for the same user. The model output was stored on one session, and the profile API sometimes asked for the other one. Separate from that, requests that outlived Heroku's 30-second limit failed even when the data was already saved. I then made session creation consistent, kept one session id through the journey, recovered the AI data that was already saved, and moved the long work off the request.",
       },
       tradeoff: {
         title: "Four fixes, not one patch",
         body: "The useful change was a set: stop duplicate session creation, keep the session id consistent, recover AI data that had already been saved, and stop treating a long request as a lost profile. Fixing only the 404 would have left the timeout and the race in place.",
       },
       outcome: {
-        body: "The failures were concurrency and a host timeout, not a broken profile generator. The fixes addressed session creation, id consistency, recovery of saved AI data, and long-running requests.",
+        body: "Profile generation works after the chat. Session creation and the session id stay consistent, saved AI data can be recovered, and long work no longer dies on the 30-second request.",
       },
       blocks: [],
     },
@@ -320,7 +321,7 @@ export const projects = [
         body: "Experience, location, and salary have to be readable in the post. A workflow cannot invent a salary the message never included.",
       },
       outcome: {
-        body: "Job-application processing time dropped by about 3×. The posts that pass the filter sit in a searchable sheet instead of a Telegram scroll.",
+        body: "Sorting a batch of posts went from about 3–4 hours to about 30 minutes. The posts that pass the filter sit in a searchable sheet instead of a Telegram scroll.",
       },
       blocks: [],
     },

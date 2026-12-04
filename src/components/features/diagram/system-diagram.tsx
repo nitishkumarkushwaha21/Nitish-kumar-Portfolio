@@ -3,6 +3,7 @@
 import {
   animate,
   m,
+  useAnimationControls,
   useInView,
   useMotionValue,
   useMotionValueEvent,
@@ -10,10 +11,11 @@ import {
   type MotionValue,
   type Variants,
 } from "framer-motion";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Diagram, DiagramNode } from "@/content/schema";
 import { layoutDiagram, type LaidOutNode } from "@/lib/diagram";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
+import { useDiagramTilt } from "./use-diagram-tilt";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -82,6 +84,7 @@ export function SystemDiagram({
   const portrait = usePortrait(orientation === "auto");
   const layout = useMemo(() => layoutDiagram(diagram, { transpose: portrait }), [diagram, portrait]);
   const reduced = useReducedMotion();
+  const tilt = useDiagramTilt(!reduced);
   const uid = useId().replace(/:/g, "");
   const svgRef = useRef<SVGSVGElement>(null);
   const inView = useInView(svgRef, { amount: 0.25 });
@@ -136,16 +139,59 @@ export function SystemDiagram({
   const animated = !reduced;
   const activeNode = animated && cursor.near >= 0 ? stops[cursor.near]!.nodeId : null;
   const visited = new Set(animated ? stops.slice(0, cursor.hop + 1).map((s) => s.nodeId) : []);
+  const failingIds = useMemo(() => new Set(diagram.nodes.filter((n) => n.fails).map((n) => n.id)), [diagram.nodes]);
+  const [shakingId, setShakingId] = useState<string | null>(null);
+  const arrivedRef = useRef<string | null>(null);
+  const shakeTimer = useRef<number | null>(null);
+  useEffect(() => {
+    if (!animated || !activeNode || !failingIds.has(activeNode) || arrivedRef.current === activeNode) return;
+    arrivedRef.current = activeNode;
+    setShakingId(activeNode);
+    if (shakeTimer.current) window.clearTimeout(shakeTimer.current);
+    shakeTimer.current = window.setTimeout(() => {
+      setShakingId(null);
+      shakeTimer.current = null;
+    }, 420);
+  }, [activeNode, animated, failingIds]);
+  useEffect(() => {
+    if (activeNode && failingIds.has(activeNode)) return;
+    arrivedRef.current = null;
+  }, [activeNode, failingIds]);
+  useEffect(
+    () => () => {
+      if (shakeTimer.current) window.clearTimeout(shakeTimer.current);
+    },
+    [],
+  );
 
   const titleId = `${uid}-title`;
   const descId = `${uid}-desc`;
   const hopFrom = stops[cursor.hop]?.nodeId;
   const hopTo = stops[cursor.hop + 1]?.nodeId;
   const labelOf = (id?: string) => diagram.nodes.find((n) => n.id === id)?.label ?? "";
+  const hopFailed = Boolean(hopFrom && failingIds.has(hopFrom));
 
   return (
     <figure className={cn("relative flex flex-col", className)}>
+      <div ref={tilt.ref} className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden" style={{ perspective: "1100px" }}>
+        <m.div
+          key={reduced ? "flat" : "tilt"}
+          className="relative flex min-h-0 w-full flex-1 flex-col"
+          style={
+            reduced
+              ? { transform: "none" }
+              : { rotateX: tilt.rotateX, rotateY: tilt.rotateY, transformStyle: "preserve-3d", transformOrigin: "center center" }
+          }
+        >
+          {animated && (
+            <div
+              aria-hidden="true"
+              className="bg-grid pointer-events-none absolute inset-0"
+              style={{ transform: "translateZ(-36px)" }}
+            />
+          )}
       <m.svg
+        style={{ transform: "translateZ(0px)" }}
         ref={svgRef}
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         role="img"
@@ -160,7 +206,10 @@ export function SystemDiagram({
         <title id={titleId}>{title}</title>
         <desc id={descId}>
           {`Components: ${diagram.nodes.map((n) => `${n.label}${n.sublabel ? ` (${n.sublabel})` : ""}`).join(", ")}. ` +
-            `A request travels ${diagram.request.map((id) => labelOf(id)).join(" → ")}.`}
+            `A request travels ${diagram.request.map((id) => labelOf(id)).join(" → ")}.` +
+            (failingIds.size
+              ? ` ${[...failingIds].map(labelOf).join(", ")} fails when the request arrives, then the packet arcs to the next node.`
+              : "")}
         </desc>
         <defs>
           <radialGradient id={`${uid}-glow`}>
@@ -277,10 +326,14 @@ export function SystemDiagram({
         {/* Nodes */}
         {layout.nodes.map((n) => (
           <m.g key={n.id} variants={nodeIn} style={{ transformOrigin: `${n.cx}px ${n.cy}px` }}>
-            <NodeBox node={n} active={activeNode === n.id} visited={visited.has(n.id)} />
+            <RaisedNode active={activeNode === n.id} shake={shakingId === n.id} reduced={!animated}>
+              <NodeBox node={n} active={activeNode === n.id} visited={visited.has(n.id)} failed={Boolean(n.fails && (activeNode === n.id || hopFrom === n.id))} />
+            </RaisedNode>
           </m.g>
         ))}
       </m.svg>
+        </m.div>
+      </div>
 
       {mode === "scroll" && animated && (
         <figcaption
@@ -289,8 +342,8 @@ export function SystemDiagram({
         >
           <span className={cn("size-1.5 shrink-0 rounded-full", cursor.done ? "bg-ok" : "bg-accent")} />
           <span className="truncate text-fg">{traceLabel}</span>
-          <span className="shrink-0 text-fg-subtle">
-            {cursor.done ? "200 · round trip" : `hop ${cursor.hop + 1}/${hops}`}
+          <span className={cn("shrink-0", hopFailed ? "text-err" : "text-fg-subtle")}>
+            {hopFailed ? `${labelOf(hopFrom)} failed` : cursor.done ? "200 · round trip" : `hop ${cursor.hop + 1}/${hops}`}
           </span>
           {!cursor.done && (
             <span className="hidden truncate sm:inline">
@@ -344,9 +397,49 @@ function KindGlyph({ kind, x, y }: { kind: DiagramNode["kind"]; x: number; y: nu
   }
 }
 
-function NodeBox({ node: n, active, visited }: { node: LaidOutNode; active: boolean; visited: boolean }) {
+function RaisedNode({
+  active,
+  shake,
+  reduced,
+  children,
+}: {
+  active: boolean;
+  shake: boolean;
+  reduced: boolean;
+  children: ReactNode;
+}) {
+  const controls = useAnimationControls();
+  useEffect(() => {
+    if (!shake || reduced) {
+      controls.set({ x: 0 });
+      return;
+    }
+    controls.start({
+      x: [0, -8, 6, -4, 2, 0],
+      transition: { duration: 0.4, ease: "easeInOut" },
+    });
+  }, [shake, reduced, controls]);
+
   return (
-    <g className={cn("transition-colors duration-300", active ? "text-accent-text" : visited ? "text-fg-muted" : "text-fg-subtle")}>
+    <m.g
+      animate={{ y: reduced || !active ? 0 : -8 }}
+      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+    >
+      <m.g animate={controls}>{children}</m.g>
+    </m.g>
+  );
+}
+
+function NodeBox({ node: n, active, visited, failed }: { node: LaidOutNode; active: boolean; visited: boolean; failed: boolean }) {
+  return (
+    <g
+      className={cn("transition-colors duration-300", failed ? "text-err" : active ? "text-accent-text" : visited ? "text-fg-muted" : "text-fg-subtle")}
+      style={{
+        filter: failed
+          ? "drop-shadow(0 0 10px var(--err)) drop-shadow(0 8px 6px rgb(0 0 0 / 0.35))"
+          : "drop-shadow(0 7px 5px rgb(0 0 0 / 0.32))",
+      }}
+    >
       <rect
         x={n.x - 4}
         y={n.y - 4}
@@ -354,10 +447,10 @@ function NodeBox({ node: n, active, visited }: { node: LaidOutNode; active: bool
         height={n.h + 8}
         rx={14}
         fill="none"
-        stroke="var(--accent)"
+        stroke={failed ? "var(--err)" : "var(--accent)"}
         strokeWidth={6}
         className="transition-opacity duration-300"
-        style={{ opacity: active ? 0.28 : 0 }}
+        style={{ opacity: failed ? 0.55 : active ? 0.28 : 0 }}
       />
       <rect
         x={n.x}
@@ -367,9 +460,9 @@ function NodeBox({ node: n, active, visited }: { node: LaidOutNode; active: bool
         rx={10}
         className={cn(
           "fill-surface transition-[stroke] duration-300",
-          active ? "stroke-accent" : visited ? "stroke-border-strong" : "stroke-border",
+          failed ? "stroke-err" : active ? "stroke-accent" : visited ? "stroke-border-strong" : "stroke-border",
         )}
-        strokeWidth={1.25}
+        strokeWidth={failed ? 1.75 : 1.25}
       />
       <text x={n.x + 14} y={n.sublabel ? n.cy - 3 : n.cy + 4.5} className="fill-fg text-[13px] font-medium">
         {n.label}

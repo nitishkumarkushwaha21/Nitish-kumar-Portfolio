@@ -5,10 +5,9 @@ export const profile = {
   name: "Nitish Kumar Kushwaha",
   initials: "NK",
   role: "SDE + AI · Forward Deployed Engineer · Product",
-  tagline:
-    "I take a product from the requirement to production: full-stack engineering, applied AI, and the integrations customers actually use.",
+  tagline: "Reduce it to a reproducible case. Find the failing boundary. Then change code.",
   location: "India · open to relocation",
-  availability: "Open to full-time SDE, FDE, and product roles",
+  availability: "Open to full-time roles",
   email: "nitish.kumar.cse2026@gmail.com",
   phone: "+91 8318153677",
   resume: { href: "/nitish-kushwaha-sde-resume.pdf", filename: "nitish-kushwaha-sde-resume.pdf" },
@@ -32,7 +31,7 @@ export const profile = {
   seo: {
     title: "Nitish Kumar Kushwaha — SDE, AI, FDE",
     description:
-      "Software developer shipping full-stack products, applied AI, and forward-deployed integrations. Based in India, open to relocation.",
+      "I reduce a system to a reproducible case, find the failing boundary, and then change code. SDE and FDE. India, open to relocation.",
     keywords: [
       "Nitish Kumar Kushwaha",
       "software developer",

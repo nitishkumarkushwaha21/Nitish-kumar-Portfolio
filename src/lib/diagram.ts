@@ -27,6 +27,8 @@ export type LaidOutEdge = {
   label?: string;
   labelAt: Pt;
   dashed: boolean;
+  /** The packet swings out on this hop instead of following a flat connector. */
+  arc: boolean;
   length: number;
 };
 export type LaidOutGroup = {
@@ -71,21 +73,43 @@ function bezierLength(c: Cubic, samples = 32): number {
 const dist = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y);
 
 /** Port-to-port cubic between two nodes; horizontal tangents unless the nodes are stacked. */
-function connect(a: LaidOutNode, b: LaidOutNode): Cubic {
+function connect(a: LaidOutNode, b: LaidOutNode, arc = false): Cubic {
   const dx = b.cx - a.cx;
   const dy = b.cy - a.cy;
+  let p0: Pt;
+  let p3: Pt;
   if (Math.abs(dx) >= NODE_W * 0.75) {
     const s = Math.sign(dx);
-    const p0 = { x: a.cx + (s * a.w) / 2, y: a.cy };
-    const p3 = { x: b.cx - (s * b.w) / 2, y: b.cy };
-    const k = Math.abs(p3.x - p0.x) / 2;
-    return [p0, { x: p0.x + s * k, y: p0.y }, { x: p3.x - s * k, y: p3.y }, p3];
+    p0 = { x: a.cx + (s * a.w) / 2, y: a.cy };
+    p3 = { x: b.cx - (s * b.w) / 2, y: b.cy };
+    if (!arc) {
+      const k = Math.abs(p3.x - p0.x) / 2;
+      return [p0, { x: p0.x + s * k, y: p0.y }, { x: p3.x - s * k, y: p3.y }, p3];
+    }
+  } else {
+    const s = Math.sign(dy) || 1;
+    p0 = { x: a.cx, y: a.cy + (s * a.h) / 2 };
+    p3 = { x: b.cx, y: b.cy - (s * b.h) / 2 };
+    if (!arc) {
+      const k = Math.abs(p3.y - p0.y) / 2;
+      return [p0, { x: p0.x, y: p0.y + s * k }, { x: p3.x, y: p3.y - s * k }, p3];
+    }
   }
-  const s = Math.sign(dy) || 1;
-  const p0 = { x: a.cx, y: a.cy + (s * a.h) / 2 };
-  const p3 = { x: b.cx, y: b.cy - (s * b.h) / 2 };
-  const k = Math.abs(p3.y - p0.y) / 2;
-  return [p0, { x: p0.x, y: p0.y + s * k }, { x: p3.x, y: p3.y - s * k }, p3];
+  // One bowed cubic: the packet swings off the straight line, then lands.
+  const chordX = p3.x - p0.x;
+  const chordY = p3.y - p0.y;
+  const len = Math.hypot(chordX, chordY) || 1;
+  const bulge = Math.min(150, Math.max(78, len * 0.9));
+  let ox = (-chordY / len) * bulge;
+  let oy = (chordX / len) * bulge;
+  // Vertical hops bow to the right, horizontal hops bow upward, so the swing reads as an arc.
+  if (Math.abs(chordY) >= Math.abs(chordX) ? ox < 0 : oy > 0) {
+    ox = -ox;
+    oy = -oy;
+  }
+  const mx = (p0.x + p3.x) / 2 + ox;
+  const my = (p0.y + p3.y) / 2 + oy;
+  return [p0, { x: mx, y: my }, { x: mx, y: my }, p3];
 }
 
 const cubicD = ([, c1, c2, p3]: Cubic) => `C${r(c1.x)} ${r(c1.y)} ${r(c2.x)} ${r(c2.y)} ${r(p3.x)} ${r(p3.y)}`;
@@ -168,7 +192,7 @@ export function layoutDiagram(diagram: Diagram, { transpose = false }: LayoutOpt
   // 4. Edges.
   const curves = new Map<string, Cubic>();
   const edges: LaidOutEdge[] = diagram.edges.map((e) => {
-    const c = connect(node(e.from), node(e.to));
+    const c = connect(node(e.from), node(e.to), e.arc);
     curves.set(`${e.from}->${e.to}`, c);
     return {
       key: `${e.from}->${e.to}`,
@@ -178,6 +202,7 @@ export function layoutDiagram(diagram: Diagram, { transpose = false }: LayoutOpt
       label: e.label,
       labelAt: bezierPoint(c, 0.5),
       dashed: Boolean(e.dashed),
+      arc: Boolean(e.arc),
       length: bezierLength(c),
     };
   });

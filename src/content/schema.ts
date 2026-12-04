@@ -214,6 +214,8 @@ export const diagramSchema = z
           /** Grid position; fractional values are fine. */
           col: z.number().min(0),
           row: z.number().min(0),
+          /** The request fails on arrival: the node shakes once and glows red. */
+          fails: z.boolean().optional(),
         }),
       )
       .min(2),
@@ -223,6 +225,8 @@ export const diagramSchema = z
         to: slug,
         label: z.string().optional(),
         dashed: z.boolean().optional(),
+        /** Bow the connector so a packet swings across instead of travelling flat. */
+        arc: z.boolean().optional(),
       }),
     ),
     groups: z

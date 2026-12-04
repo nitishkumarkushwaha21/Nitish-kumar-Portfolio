@@ -30,8 +30,8 @@ export const metrics = [
     label: "Commits",
     value: 1000,
     locale: "en-IN",
-    description: "Commits in 6 months across production apps, on a 6-person team.",
-    status: { tone: "neutral", label: "6 months" },
+    description: "1,000+ commits across about 7 months on the production apps, on a 6-person team.",
+    status: { tone: "neutral", label: "about 7 months" },
   },
 ] satisfies Metric[];
 
