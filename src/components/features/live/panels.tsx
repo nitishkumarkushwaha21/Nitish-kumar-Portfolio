@@ -78,12 +78,12 @@ export function LeetCodePanel({ result }: { result: IntegrationResult<LeetCodeDa
       </div>
       <div>
         <p className="mb-2 font-mono text-[11px] text-fg-muted">
-          submissions · {d.activeDays} active days · longest streak {d.longestStreak}d
+          submissions · {d.activeDays} active days · longest submission streak {d.longestStreak}d
         </p>
         <Heatmap
           days={d.calendar}
           unit={["submission", "submissions"]}
-          label={`LeetCode submissions over the last year: ${d.activeDays} active days, longest streak ${d.longestStreak} days.`}
+          label={`LeetCode submissions over the last year: ${d.activeDays} active days, longest submission streak ${d.longestStreak} days.`}
         />
       </div>
     </Panel>

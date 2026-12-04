@@ -10,7 +10,7 @@ export function ContactSection() {
     <section id="contact" aria-labelledby="contact-title" className="container-page scroll-mt-20 py-24">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
-          <SectionHeading id="contact-title" copy={site.sections.contact} />
+          <SectionHeading id="contact-title" copy={site.sections.contact} level="h1" />
           {profile.availability && (
             <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs text-fg-muted">
               <span className="size-1.5 rounded-full bg-ok" aria-hidden="true" />

@@ -1,5 +1,30 @@
 import type { Experience } from "./schema";
 
+/** Bigintsolutions bullets, shared by the flat résumé list and the grouped page. */
+const bigint = {
+  platform:
+    "Rebuilt learn.approachable.dev from a landing page into a learning platform with dashboard, video player, and progress tracking, and shipped the company marketing site. The marketing site produced its first corporate lead within 3 days.",
+  checkout:
+    "Integrated Razorpay and Cashfree on web and mobile with IP-based country pricing and server-side price resolution. The website processed INR 10L+ in payments.",
+  cashfree:
+    "Shipped the Cashfree integration in one day for a festive launch. When every test payment failed, a minimal HTML page calling Cashfree directly showed the fault was in the gateway. Cashfree fixed it the next day, with no application code change.",
+  invoices:
+    "Automated Razorpay-to-Zoho Books invoicing for domestic and international payments, including GST, CGST, SGST, and IGST, using Zoho Flow and self-hosted n8n. Also wired Google Sheets and the website into Zoho Campaigns for bulk email.",
+  onboarding:
+    "Fixed AI-chat onboarding after Datadog replays, backend logs, and MongoDB showed the cause. Concurrent requests were creating a second session, the profile API sometimes 404'd on the wrong session id, and Heroku dropped anything past 30 seconds. The fix made session creation and the session id consistent, recovered AI data that was already saved, and moved the long work off the request.",
+  voice:
+    "Evaluated ElevenLabs against OpenAI transcription for a voice food-ordering client. Order phrases were being recognized incorrectly, so the question was which API actually heard them.",
+  editor: "Built a chat-based video editing tool that cut editing time from 6–8 hours to 2–3 hours.",
+  haziram:
+    "Shipped 3 frontend features and an admin-app feature for the Haziram app, used by 4,000+ workers across 200+ companies. Owned Datadog monitoring.",
+  vantage:
+    "Building Vantage, a US real-estate management product, on PostgreSQL with React, Python, and Docker. Rebuilt a page in that codebase and wrote a Claude Code / Cursor skill that enforces its patterns.",
+  spec: "Built a second skill that creates a specification folder and asks clarifying questions before planning.",
+  coupon: "Shipped a discount-coupon feature and course-card click tracking with PostHog. Synced pricing from the primary site's database onto a second website.",
+  commits:
+    "1,000+ commits across about 7 months on the production apps. Deployments, environment config, database setup, and monitoring with Datadog, PostHog, and Microsoft Clarity.",
+};
+
 export const experience: Experience[] = [
   {
     id: "bigintsolutions",
@@ -12,18 +37,23 @@ export const experience: Experience[] = [
     summary:
       "Full-stack product work across client requirements, payments, applied AI, workflow automation, and production debugging on a six-person team.",
     highlights: [
-      "Rebuilt learn.approachable.dev from a landing page into a learning platform with dashboard, video player, and progress tracking, and shipped the company marketing site. The marketing site produced its first corporate lead within 3 days.",
-      "Integrated Razorpay and Cashfree on web and mobile with IP-based country pricing and server-side price resolution. The website processed INR 10L+ in payments.",
-      "Shipped the Cashfree integration in one day for a festive launch. When every test payment failed, a minimal HTML page calling Cashfree directly showed the fault was in the gateway. Cashfree fixed it the next day, with no application code change.",
-      "Automated Razorpay-to-Zoho Books invoicing for domestic and international payments, including GST, CGST, SGST, and IGST, using Zoho Flow and self-hosted n8n. Also wired Google Sheets and the website into Zoho Campaigns for bulk email.",
-      "Fixed AI-chat onboarding after Datadog replays, backend logs, and MongoDB showed the cause. Concurrent requests were creating a second session, the profile API sometimes 404'd on the wrong session id, and Heroku dropped anything past 30 seconds. The fix made session creation and the session id consistent, recovered AI data that was already saved, and moved the long work off the request.",
-      "Evaluated ElevenLabs against OpenAI transcription for a voice food-ordering client. Order phrases were being recognized incorrectly, so the question was which API actually heard them.",
-      "Built a chat-based video editing tool that cut editing time from 6–8 hours to 2–3 hours.",
-      "Shipped 3 frontend features and an admin-app feature for the Haziram app, used by 4,000+ workers across 200+ companies. Owned Datadog monitoring.",
-      "Building Vantage, a US real-estate management product, on PostgreSQL with React, Python, and Docker. Rebuilt a page in that codebase and wrote a Claude Code / Cursor skill that enforces its patterns.",
-      "Built a second skill that creates a specification folder and asks clarifying questions before planning.",
-      "Shipped a discount-coupon feature and course-card click tracking with PostHog. Synced pricing from the primary site's database onto a second website.",
-      "1,000+ commits across about 7 months on the production apps. Deployments, environment config, database setup, and monitoring with Datadog, PostHog, and Microsoft Clarity.",
+      bigint.platform,
+      bigint.checkout,
+      bigint.cashfree,
+      bigint.invoices,
+      bigint.onboarding,
+      bigint.voice,
+      bigint.editor,
+      bigint.haziram,
+      bigint.vantage,
+      bigint.spec,
+      bigint.coupon,
+      bigint.commits,
+    ],
+    groups: [
+      { label: "Payments", highlights: [bigint.checkout, bigint.cashfree, bigint.invoices] },
+      { label: "Applied AI", highlights: [bigint.onboarding, bigint.voice, bigint.editor, bigint.spec] },
+      { label: "Product", highlights: [bigint.platform, bigint.haziram, bigint.vantage, bigint.coupon, bigint.commits] },
     ],
     stack: ["React", "Next.js", "Node.js", "Python", "PostgreSQL", "MongoDB", "Razorpay", "Cashfree", "n8n", "Datadog", "ElevenLabs", "OpenAI"],
   },
@@ -65,7 +95,7 @@ export const experience: Experience[] = [
       "Captained the basketball team in Inter-IIIT tournaments in 3rd and 4th year.",
       "Vice Head of the Gaming Society: 3+ events, 100+ participants.",
       "Anthropic certification: Building with the Claude API (tool use, function calling, prompt engineering, RAG, MCP, agents and workflows).",
-      "LeetCode: 430+ problems solved, 1799 rating, 40+ contests, 93-day problem-of-the-day streak.",
+      "LeetCode: 430+ problems solved, 1,799 rating, 40+ contests, 93-day problem-of-the-day streak.",
     ],
     stack: [],
   },

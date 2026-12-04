@@ -2,11 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/motion/motion-provider";
-import { CaseStudyLayer } from "@/components/features/case-study/case-study-layer";
-import { CommandCenter } from "@/components/features/shell/command-center";
-import { SampleBanner } from "@/components/features/shell/sample-banner";
-import { SiteFooter } from "@/components/features/shell/site-footer";
-import { SiteHeader } from "@/components/features/shell/site-header";
 import { WebVitalsReporter } from "@/components/features/stats/web-vitals-reporter";
 import { content } from "@/content";
 import { personJsonLd, serializeJsonLd } from "@/lib/json-ld";
@@ -77,16 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <MotionProvider>
-          <SampleBanner />
-          <SiteHeader />
-          <main id="main" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-          <SiteFooter />
-          <CaseStudyLayer />
-          <CommandCenter />
-        </MotionProvider>
+        <MotionProvider>{children}</MotionProvider>
         <WebVitalsReporter />
       </body>
     </html>

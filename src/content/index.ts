@@ -24,6 +24,7 @@ import {
   toolSchema,
   type Project,
 } from "./schema";
+import { resumeRoles } from "./resume";
 import { site } from "./site";
 import { skills } from "./skills";
 import { tools } from "./tools";
@@ -74,6 +75,11 @@ export function validateContent() {
   uniqueIds("skills.ts", "skills", skills, issues);
   uniqueIds("experience.ts", "experience", experience, issues);
   uniqueIds("profile.ts", "profile.links", profile.links, issues);
+  for (const role of Object.values(resumeRoles)) {
+    if (!role.pdf.href.startsWith("/") || !role.pdf.href.endsWith(".pdf")) {
+      issues.push({ file: "resume.ts", path: `resumeRoles.${role.id}.pdf.href`, message: "must be a site-relative PDF path" });
+    }
+  }
 
   // Cross-file references.
   const metricIds = new Set(metrics.map((m) => m.id));

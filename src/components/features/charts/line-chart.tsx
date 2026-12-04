@@ -60,7 +60,9 @@ export function LineChart({ points, label, valueLabel }: { points: readonly Poin
     <div ref={containerRef} className="relative">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full touch-pan-y overflow-visible"
+        preserveAspectRatio="xMidYMid meet"
+        className="block w-full shrink-0 touch-pan-y"
+        style={{ aspectRatio: `${W} / ${H}` }}
         role="img"
         aria-label={label}
         onPointerMove={onMove}

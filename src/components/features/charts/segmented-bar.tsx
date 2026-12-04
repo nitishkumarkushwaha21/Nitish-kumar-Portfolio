@@ -40,7 +40,14 @@ export function SegmentedBar({ segments, label, unit = "count" }: { segments: re
             <span className="size-2 rounded-[2px]" style={{ background: s.color }} />
             <span className="text-fg">{s.label}</span>
             <span className="font-mono">{format(s.value)}</span>
-            {s.detail && <span className="font-mono text-fg-subtle">{s.detail}</span>}
+            {s.detail && (
+              <>
+                <span className="text-fg-subtle" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-mono text-fg-subtle">{s.detail}</span>
+              </>
+            )}
           </li>
         ))}
       </ul>

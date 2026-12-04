@@ -135,6 +135,8 @@ export const experienceSchema = z
     url: href.optional(),
     summary: nonEmpty,
     highlights: z.array(nonEmpty),
+    /** Page-only grouping. The résumé keeps the flat `highlights` list. */
+    groups: z.array(z.object({ label: nonEmpty, highlights: z.array(nonEmpty).min(1) })).min(1).optional(),
     stack: z.array(nonEmpty),
   })
   .refine((e) => e.end === "present" || e.start <= e.end, {
@@ -326,6 +328,8 @@ const sectionCopy = z.object({
   eyebrow: nonEmpty,
   title: nonEmpty,
   description: z.string().optional(),
+  /** Header target. A page path, or a homepage anchor such as `/#work`. */
+  href: href,
 });
 
 export const toolSchema = z.object({
@@ -346,6 +350,7 @@ export const siteSchema = z.object({
     experience: sectionCopy,
     skills: sectionCopy,
     live: sectionCopy,
+    resume: sectionCopy,
     contact: sectionCopy,
   }),
   footer: z.object({ note: nonEmpty }),

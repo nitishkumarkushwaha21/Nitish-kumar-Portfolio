@@ -1,7 +1,7 @@
 "use client";
 
 import { useInView } from "framer-motion";
-import { useEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import type { DayCount } from "@/lib/integrations/types";
 import { cn } from "@/lib/utils";
 import { ChartTooltip, useChartTooltip } from "./tooltip";
@@ -48,11 +48,11 @@ export function Heatmap({ days, unit, label }: { days: readonly DayCount[]; unit
     return { cells, weeks, months };
   }, [days]);
 
-  // Start scrolled to the most recent weeks on narrow screens.
-  useEffect(() => {
+  // After layout, open on the latest weeks. A mount effect can run before the SVG has a width.
+  useLayoutEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
-  }, []);
+  }, [weeks]);
 
   const width = LEFT + weeks * STEP;
   const height = TOP + 7 * STEP;

@@ -78,12 +78,26 @@ export function StoryPlayer({ story, onStory }: { story: StoryId; onStory: (id: 
   }, []);
 
   useEffect(() => {
-    held.current = reduced ? 1 : 0;
-    setT(held.current);
+    const reduceNow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceNow || reduced) {
+      held.current = 1;
+      setT(1);
+      return;
+    }
+    held.current = 0;
+    setT(0);
   }, [story, reduced]);
 
   useEffect(() => {
-    if (reduced || paused || !inView) return;
+    // Read the OS setting here. The hook's server snapshot is false, so the
+    // first effect can otherwise start autoplay before the client value arrives.
+    const reduceNow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceNow || reduced) {
+      held.current = 1;
+      setT(1);
+      return;
+    }
+    if (paused || !inView) return;
     let frame = 0;
     const origin = performance.now() - held.current * DURATION * 1000;
     const loop = (now: number) => {
@@ -159,7 +173,7 @@ export function StoryPlayer({ story, onStory }: { story: StoryId; onStory: (id: 
             role="tabpanel"
             id={`${labelId}-panel`}
             aria-labelledby={`${labelId}-${story}`}
-            className="relative min-h-[26rem] p-4 sm:p-5"
+            className="relative min-h-72 p-4 sm:min-h-[26rem] sm:p-5"
           >
             <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
             <div className="relative" aria-hidden="true">
@@ -183,7 +197,8 @@ export function StoryPlayer({ story, onStory }: { story: StoryId; onStory: (id: 
 }
 
 function PaymentsFrame({ t }: { t: number }) {
-  const system = ramp(t, 0.02, 0.16) * (1 - ramp(t, 0.4, 0.52)) + ramp(t, 0.76, 0.88) * ramp(t, 0.4, 0.52);
+  const handoff = ramp(t, 0.4, 0.52);
+  const system = 1 - handoff + ramp(t, 0.76, 0.88) * handoff;
   const away = (1 - system) * -14;
   const repro = band(t, 0.42, 0.52, 0.78, 0.88);
   const festive = band(t, 0.2, 0.26, 0.38, 0.46);
@@ -247,7 +262,7 @@ function PaymentsFrame({ t }: { t: number }) {
 }
 
 function OnboardingFrame({ t }: { t: number }) {
-  const chat = ramp(t, 0.02, 0.12);
+  const chat = 1 - ramp(t, 0.7, 0.82);
   const split = band(t, 0.16, 0.26, 0.7, 0.8);
   const wrong = band(t, 0.36, 0.44, 0.68, 0.76);
   const timer = band(t, 0.48, 0.54, 0.68, 0.78);
@@ -305,13 +320,21 @@ function PlatformFrame({ t }: { t: number }) {
 
   return (
     <div className="grid gap-3">
-      <div className="rounded-lg border border-border bg-surface p-4">
+      <div className="rounded-lg border border-border-strong bg-surface-2 p-4">
         <p className="font-mono text-[11px] text-fg-subtle">learn.approachable.dev</p>
         <p className="mt-2 text-lg font-medium">A place to learn</p>
         <p className="mt-1 text-sm text-fg-muted" style={{ opacity: 1 - product * 0.85 }}>
           Landing page
         </p>
-        <div className="mt-4 grid gap-2" style={{ opacity: product, transform: `translateY(${(1 - product) * 10}px)` }}>
+        <div
+          className="grid gap-2 overflow-hidden"
+          style={{
+            opacity: product,
+            maxHeight: `${product * 28}rem`,
+            marginTop: product > 0.02 ? "1rem" : 0,
+            transform: `translateY(${(1 - product) * 10}px)`,
+          }}
+        >
           <div className="grid grid-cols-3 gap-2">
             {["Courses", "Progress", "Next"].map((label) => (
               <div key={label} className="rounded-md border border-border px-2 py-2">
@@ -322,12 +345,15 @@ function PlatformFrame({ t }: { t: number }) {
               </div>
             ))}
           </div>
-          <div className="flex aspect-[16/6] items-center justify-center rounded-md border border-border bg-bg text-sm text-fg-muted">
+          <div className="flex aspect-[16/6] items-center justify-center rounded-md border border-border-strong bg-surface text-sm text-fg">
             Video player
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className="flex flex-wrap items-center gap-2 overflow-hidden"
+        style={{ maxHeight: Math.max(deploy, lead, days) * 48, opacity: Math.max(deploy, lead, days) }}
+      >
         <span className="rounded-full border border-ok/40 bg-ok-soft px-2.5 py-1 font-mono text-[11px] text-ok" style={{ opacity: deploy }}>
           Deploy ✓
         </span>
@@ -357,14 +383,14 @@ function StageNode({
     <div
       style={style}
       className={cn(
-        "overflow-hidden rounded-lg border bg-surface px-3 py-2 shadow-[0_7px_5px_rgb(0_0_0/0.18)]",
+        "overflow-hidden rounded-lg border bg-surface-2 px-3 py-2 shadow-[0_7px_5px_rgb(0_0_0/0.18)]",
         tone === "err" && "border-err text-err",
         tone === "ok" && "border-ok",
-        tone === "idle" && "border-border",
+        tone === "idle" && "border-border-strong",
       )}
     >
       <p className={cn("text-sm font-medium", tone === "idle" && "text-fg")}>{label}</p>
-      {sub && <p className="font-mono text-[10px] text-fg-subtle">{sub}</p>}
+      {sub && <p className="font-mono text-[10px] text-fg-muted">{sub}</p>}
     </div>
   );
 }

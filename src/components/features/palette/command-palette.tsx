@@ -43,7 +43,21 @@ export function CommandPalette({ open, onOpenChange }: Props) {
 
   // Everything derives from content, so new projects/roles/skills/links appear here automatically.
   const items = useMemo<Item[]>(() => {
-    const go = (href: string) => router.push(href);
+    const go = (href: string) => {
+      if (pathname === "/" && href.startsWith("/#")) {
+        const id = href.slice(2);
+        const target = document.getElementById(id);
+        if (target) {
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        }
+        const url = new URL(window.location.href);
+        url.hash = id;
+        window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
+        return;
+      }
+      router.push(href);
+    };
     return [
       ...projects.map((p): Item => ({
         id: `project:${p.slug}`,
@@ -81,7 +95,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
         label: s.nav,
         hint: s.title,
         icon: <Hash />,
-        run: () => go(`/#${id}`),
+        run: () => go(s.href),
       })),
       { id: "nav:stats", group: "Navigate", label: "Performance stats", hint: "/stats", keywords: ["web vitals", "bundle", "lighthouse"], icon: <Hash />, run: () => go("/stats") },
       { id: "act:copy-email", group: "Actions", label: "Copy email address", hint: profile.email, keywords: ["contact", "mail"], icon: <Mail />, run: () => void navigator.clipboard.writeText(profile.email) },

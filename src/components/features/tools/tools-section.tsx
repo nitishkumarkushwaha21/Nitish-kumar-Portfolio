@@ -5,7 +5,7 @@ export function ToolsSection() {
   const { tools, site } = content;
   return (
     <section id="tools" aria-labelledby="tools-title" className="container-page scroll-mt-20 py-24">
-      <SectionHeading id="tools-title" copy={site.sections.tools} />
+      <SectionHeading id="tools-title" copy={site.sections.tools} level="h1" />
       {tools.length === 0 ? (
         <p className="mt-12 text-fg-muted">No tools listed yet. Add one in src/content/tools.ts.</p>
       ) : (

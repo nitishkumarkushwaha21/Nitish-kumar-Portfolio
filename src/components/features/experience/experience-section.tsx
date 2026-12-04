@@ -3,6 +3,19 @@ import { content } from "@/content";
 import { formatYearMonth } from "@/lib/utils";
 import { TimelineRail } from "./timeline-rail";
 
+function HighlightList({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="mt-2 flex max-w-2xl flex-col gap-2">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3 text-sm leading-relaxed text-fg-muted">
+          <span aria-hidden="true" className="mt-2 h-px w-3 shrink-0 bg-border-strong" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function ExperienceSection() {
   const { experience, site } = content;
   return (
@@ -36,17 +49,18 @@ export function ExperienceSection() {
                     )}
                   </span>
                 </h3>
-                {e.kind === "education" && <p className="mt-1 font-mono text-[11px] text-accent-text">education</p>}
                 <p className="mt-2 max-w-2xl text-fg-muted">{e.summary}</p>
-                {e.highlights.length > 0 && (
-                  <ul className="mt-4 flex max-w-2xl flex-col gap-2">
-                    {e.highlights.map((h) => (
-                      <li key={h} className="flex gap-3 text-sm leading-relaxed text-fg-muted">
-                        <span aria-hidden="true" className="mt-2 h-px w-3 shrink-0 bg-border-strong" />
-                        {h}
-                      </li>
+                {e.groups && e.groups.length > 0 ? (
+                  <div className="mt-4 flex max-w-2xl flex-col gap-5">
+                    {e.groups.map((group) => (
+                      <div key={group.label}>
+                        <h4 className="font-mono text-[11px] tracking-wide text-fg-subtle uppercase">{group.label}</h4>
+                        <HighlightList items={group.highlights} />
+                      </div>
                     ))}
-                  </ul>
+                  </div>
+                ) : (
+                  e.highlights.length > 0 && <HighlightList items={e.highlights} />
                 )}
                 {e.stack.length > 0 && (
                   <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">

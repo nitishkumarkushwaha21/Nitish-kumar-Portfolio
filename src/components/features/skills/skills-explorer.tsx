@@ -60,7 +60,7 @@ export function SkillsExplorer({ groups }: { groups: readonly SkillGroup[] }) {
                           {s.name}
                           {s.note && <span className="ml-2 font-mono text-[10px] text-fg-subtle">{s.note}</span>}
                         </span>
-                        <Meter value={s.proficiency} />
+                        <span className="shrink-0 text-right font-mono text-[10px] text-fg-subtle">{LEVELS[s.proficiency]}</span>
                       </li>
                     ))}
                   </ul>
@@ -74,12 +74,3 @@ export function SkillsExplorer({ groups }: { groups: readonly SkillGroup[] }) {
   );
 }
 
-function Meter({ value }: { value: number }) {
-  return (
-    <span role="img" aria-label={`${LEVELS[value]} (${value} of 5)`} title={LEVELS[value]} className="flex shrink-0 gap-0.5">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={cn("h-3 w-1.5 rounded-[2px]", i <= value ? "bg-accent" : "bg-surface-3")} />
-      ))}
-    </span>
-  );
-}
