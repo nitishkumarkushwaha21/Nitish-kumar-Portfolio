@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowRight, Briefcase, CornerDownLeft, FileText, FolderGit2, Hash, Mail, MoonStar, Terminal as TerminalIcon, Wrench } from "lucide-react";
+import { ArrowRight, Briefcase, CornerDownLeft, FileText, FolderGit2, Hash, Mail, MoonStar, Wrench } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { loadOverlay } from "@/components/features/case-study/overlay-loader";
@@ -34,9 +34,9 @@ const remember = (id: string) => {
   recent.length = Math.min(recent.length, 5);
 };
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; onOpenTerminal: () => void };
+type Props = { open: boolean; onOpenChange: (open: boolean) => void };
 
-export function CommandPalette({ open, onOpenChange, onOpenTerminal }: Props) {
+export function CommandPalette({ open, onOpenChange }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [search, setSearch] = useState("");
@@ -109,9 +109,8 @@ export function CommandPalette({ open, onOpenChange, onOpenTerminal }: Props) {
           ]
         : []),
       { id: "act:theme", group: "Actions", label: "Toggle theme", hint: "dark / light", keywords: ["dark", "light", "mode"], icon: <MoonStar />, run: () => toggleTheme() },
-      { id: "act:terminal", group: "Actions", label: "Open terminal", hint: "Ctrl+`", keywords: ["shell", "cli", "console"], icon: <TerminalIcon />, run: onOpenTerminal },
     ];
-  }, [router, pathname, onOpenTerminal]);
+  }, [router, pathname]);
 
   const select = (item: Item) => {
     remember(item.id);
@@ -148,7 +147,7 @@ export function CommandPalette({ open, onOpenChange, onOpenTerminal }: Props) {
       </div>
       <Command.List className="max-h-[min(420px,60vh)] overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-fg-subtle [&_[cmdk-group-heading]]:uppercase">
         <Command.Empty className="px-3 py-10 text-center text-sm text-fg-muted">
-          No results. Try the terminal: <span className="font-mono text-accent-text">help</span>
+          No results.
         </Command.Empty>
         {recentItems.length > 0 && (
           <Command.Group heading="Recent">

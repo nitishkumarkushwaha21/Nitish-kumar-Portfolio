@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     url: "/",
   },
   twitter: { card: "summary_large_image", title: profile.seo.title, description: profile.seo.description },
-  robots: { index: !profile.isSample, follow: true },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

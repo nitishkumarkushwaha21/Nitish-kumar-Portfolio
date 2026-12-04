@@ -21,10 +21,12 @@ import {
   projectSchema,
   siteSchema,
   skillGroupSchema,
+  toolSchema,
   type Project,
 } from "./schema";
 import { site } from "./site";
 import { skills } from "./skills";
+import { tools } from "./tools";
 
 type Issue = { file: string; path: string; message: string };
 
@@ -64,8 +66,10 @@ export function validateContent() {
   check("metrics.ts", "metrics", z.array(metricSchema), metrics, issues);
   check("metrics.ts", "dashboard", dashboardSchema, dashboard, issues);
   check("projects.ts", "projects", z.array(projectSchema).min(1), projects, issues);
+  check("tools.ts", "tools", z.array(toolSchema), tools, issues);
 
   uniqueIds("projects.ts", "projects", projects, issues);
+  uniqueIds("tools.ts", "tools", tools, issues);
   uniqueIds("metrics.ts", "metrics", metrics, issues);
   uniqueIds("skills.ts", "skills", skills, issues);
   uniqueIds("experience.ts", "experience", experience, issues);
@@ -98,7 +102,7 @@ export function validateContent() {
     throw new Error(`Invalid content (${issues.length} issue${issues.length === 1 ? "" : "s"}):\n${lines.join("\n")}`);
   }
 
-  return { profile, site, skills, experience, metrics, dashboard, projects } as const;
+  return { profile, site, skills, experience, metrics, dashboard, projects, tools } as const;
 }
 
 export const content = validateContent();

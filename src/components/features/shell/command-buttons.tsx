@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { emit } from "@/lib/command-bus";
-import { loadPalette, loadTerminal } from "./command-center";
+import { loadPalette } from "./command-center";
 
 const noop = () => () => {};
 /** "⌘" on Apple platforms, "Ctrl" elsewhere. Server renders "⌘", corrected after hydration without a mismatch. */
@@ -37,18 +37,6 @@ export function CommandButtons() {
         <Kbd aria-hidden="true" className="hidden w-11 sm:inline-flex">
           {mod} K
         </Kbd>
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="font-mono text-xs"
-        aria-label="Toggle terminal"
-        aria-keyshortcuts="Control+`"
-        onPointerEnter={loadTerminal}
-        onFocus={loadTerminal}
-        onClick={() => emit("terminal:toggle")}
-      >
-        <span aria-hidden="true">&gt;_</span>
       </Button>
     </>
   );

@@ -24,6 +24,13 @@ export function Hero() {
         </div>
         <div>
           <p className="text-[0.9375rem] leading-relaxed text-fg-muted">{profile.tagline}</p>
+          <div className="mt-3 space-y-2">
+            {profile.about.map((paragraph) => (
+              <p key={paragraph} className="text-sm leading-relaxed text-fg-muted">
+                {paragraph}
+              </p>
+            ))}
+          </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button asChild variant="primary">
               <Link href="/#work">{site.sections.work.title}</Link>

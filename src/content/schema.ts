@@ -64,7 +64,7 @@ export const linkSchema = z.object({
   label: nonEmpty,
   href,
   icon: iconKey,
-  /** Short display form, e.g. "github.com/you". Also used by the terminal's `open`. */
+  /** Short display form, e.g. "github.com/you". */
   handle: nonEmpty,
 });
 
@@ -79,6 +79,7 @@ export const profileSchema = z.object({
   location: nonEmpty,
   availability: z.string().optional(),
   email: z.email(),
+  phone: z.string().optional(),
   avatar: imageSchema.optional(),
   resume: z.object({ href, filename: nonEmpty }).optional(),
   links: z.array(linkSchema).min(1),
@@ -323,9 +324,20 @@ const sectionCopy = z.object({
   description: z.string().optional(),
 });
 
+export const toolSchema = z.object({
+  slug,
+  title: nonEmpty,
+  summary: nonEmpty,
+  /** What changed for the person using it. */
+  outcome: nonEmpty,
+  stack: z.array(nonEmpty),
+  links: z.array(z.object({ label: nonEmpty, href })),
+});
+
 export const siteSchema = z.object({
   sections: z.object({
     work: sectionCopy,
+    tools: sectionCopy,
     metrics: sectionCopy,
     experience: sectionCopy,
     skills: sectionCopy,
@@ -351,4 +363,5 @@ export type Diagram = z.infer<typeof diagramSchema>;
 export type DiagramNode = Diagram["nodes"][number];
 export type Block = z.infer<typeof blockSchema>;
 export type Project = z.infer<typeof projectSchema>;
+export type Tool = z.infer<typeof toolSchema>;
 export type Site = z.infer<typeof siteSchema>;

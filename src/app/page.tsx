@@ -5,6 +5,7 @@ import { ExperienceSection } from "@/components/features/experience/experience-s
 import { Hero } from "@/components/features/hero/hero";
 import { LiveSection } from "@/components/features/live/live-section";
 import { SkillsSection } from "@/components/features/skills/skills-section";
+import { ToolsSection } from "@/components/features/tools/tools-section";
 import { WorkSection } from "@/components/features/work/work-section";
 
 // Static at build, regenerated in the background at most hourly (live integrations).
@@ -22,6 +23,9 @@ export default function HomePage() {
       <Hero />
       <Suspense>
         <WorkSection />
+      </Suspense>
+      <Suspense>
+        <ToolsSection />
       </Suspense>
       <Suspense>
         <DashboardSection />

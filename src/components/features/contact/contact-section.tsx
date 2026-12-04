@@ -17,11 +17,21 @@ export function ContactSection() {
               {profile.availability}
             </p>
           )}
-          <div className="mt-8 flex items-center gap-2 rounded-lg border border-border bg-surface py-1.5 pr-1.5 pl-4">
-            <a href={`mailto:${profile.email}`} className="min-w-0 flex-1 truncate font-mono text-sm hover:text-accent-text">
-              {profile.email}
-            </a>
-            <CopyButton value={profile.email} label="Copy email address" />
+          <div className="mt-8 flex flex-col gap-2">
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-surface py-1.5 pr-1.5 pl-4">
+              <a href={`mailto:${profile.email}`} className="min-w-0 flex-1 truncate font-mono text-sm hover:text-accent-text">
+                {profile.email}
+              </a>
+              <CopyButton value={profile.email} label="Copy email address" />
+            </div>
+            {profile.phone && (
+              <div className="flex items-center gap-2 rounded-lg border border-border bg-surface py-1.5 pr-1.5 pl-4">
+                <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="min-w-0 flex-1 truncate font-mono text-sm hover:text-accent-text">
+                  {profile.phone}
+                </a>
+                <CopyButton value={profile.phone} label="Copy phone number" />
+              </div>
+            )}
           </div>
           <ul className="mt-4 flex flex-col">
             {profile.links
