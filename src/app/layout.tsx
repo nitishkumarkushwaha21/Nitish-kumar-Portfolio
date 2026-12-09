@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/motion/motion-provider";
-import { WebVitalsReporter } from "@/components/features/stats/web-vitals-reporter";
 import { content } from "@/content";
 import { personJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { themeInitScript } from "@/lib/theme";
@@ -73,7 +72,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <MotionProvider>{children}</MotionProvider>
-        <WebVitalsReporter />
       </body>
     </html>
   );

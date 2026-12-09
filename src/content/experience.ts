@@ -55,6 +55,15 @@ export const experience: Experience[] = [
       { label: "Applied AI", highlights: [bigint.onboarding, bigint.voice, bigint.editor, bigint.spec] },
       { label: "Product", highlights: [bigint.platform, bigint.haziram, bigint.vantage, bigint.coupon, bigint.commits] },
     ],
+    results: [
+      "INR 10L+",
+      "in one day",
+      "fixed it the next day",
+      "from 6–8 hours to 2–3 hours",
+      "4,000+ workers across 200+ companies",
+      "first corporate lead within 3 days",
+      "1,000+ commits",
+    ],
     stack: ["React", "Next.js", "Node.js", "Python", "PostgreSQL", "MongoDB", "Razorpay", "Cashfree", "n8n", "Datadog", "ElevenLabs", "OpenAI"],
   },
   {
@@ -67,6 +76,7 @@ export const experience: Experience[] = [
     end: "2026-05",
     summary: "Migrated a production database and built the admin dashboard for NX Solution's Smart Ecosystem.",
     highlights: ["Moved the production database from Supabase to MongoDB with zero data loss.", "Built the admin dashboard on the MERN stack."],
+    results: ["zero data loss"],
     stack: ["MongoDB", "Express", "React", "Node.js"],
   },
   {
@@ -79,6 +89,7 @@ export const experience: Experience[] = [
     end: "2025-08",
     summary: "Shipped interface and API work for an internal e-commerce platform.",
     highlights: ["Delivered 10+ production React components and Node.js / Express REST routes.", "Debugged API failures with Postman."],
+    results: ["10+ production React components"],
     stack: ["React", "Node.js", "Express"],
   },
   {
@@ -90,12 +101,14 @@ export const experience: Experience[] = [
     start: "2022-08",
     end: "2026-05",
     summary: "CGPA 7.83.",
+    results: ["CGPA 7.83"],
+    // Strongest first: the homepage shows the first one and folds the rest behind "Show more".
     highlights: [
+      "Anthropic certification: Building with the Claude API (tool use, function calling, prompt engineering, RAG, MCP, agents and workflows).",
+      "LeetCode: 430+ problems solved, 1,799 rating, 40+ contests, 93-day problem-of-the-day streak.",
       "CBSE Class XII 93% and Class X 93.8% at Army Public School, Prayagraj.",
       "Captained the basketball team in Inter-IIIT tournaments in 3rd and 4th year.",
       "Vice Head of the Gaming Society: 3+ events, 100+ participants.",
-      "Anthropic certification: Building with the Claude API (tool use, function calling, prompt engineering, RAG, MCP, agents and workflows).",
-      "LeetCode: 430+ problems solved, 1,799 rating, 40+ contests, 93-day problem-of-the-day streak.",
     ],
     stack: [],
   },

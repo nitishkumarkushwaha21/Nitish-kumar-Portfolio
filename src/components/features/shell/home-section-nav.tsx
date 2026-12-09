@@ -1,18 +1,39 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { site } from "@/content/site";
 import { SiteNav } from "./site-nav";
 
 const SECTIONS = ["work", "metrics", "experience", "skills", "live"] as const;
 
-/** Homepage sections for narrow screens. Keeps the hiring role the rail already puts in the URL. */
-export function HomeSectionNav() {
-  const role = useSearchParams().get("role") === "fde" ? "fde" : "sde";
+function SectionBar({ role }: { role: "sde" | "fde" }) {
   const items = SECTIONS.map((id) => ({
     id,
     label: site.sections[id].nav,
     href: `/?role=${role}#${id}`,
   }));
-  return <SiteNav items={items} label="On this page" />;
+  return (
+    <div className="container-page border-t border-border lg:hidden">
+      <SiteNav items={items} label="On this page" className="-mx-2" />
+    </div>
+  );
+}
+
+function SectionBarWithRole() {
+  const role = useSearchParams().get("role") === "fde" ? "fde" : "sde";
+  return <SectionBar role={role} />;
+}
+
+/**
+ * Homepage sections for narrow screens (the rail covers lg+). Only on the homepage: it is
+ * labelled "On this page". Keeps the hiring role the rail already puts in the URL.
+ */
+export function HomeSectionNav() {
+  if (usePathname() !== "/") return null;
+  return (
+    <Suspense fallback={<SectionBar role="sde" />}>
+      <SectionBarWithRole />
+    </Suspense>
+  );
 }

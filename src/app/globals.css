@@ -7,6 +7,8 @@
 /* ------------------------------------------------------------------ tokens */
 
 :root {
+  /* Homepage section-rail column. The header's brand cell uses the same width so the two dividers meet. */
+  --rail-w: 11rem;
   /* ▼ The accent. Change this one line to re-theme the whole site (both modes derive from it). */
   --accent: oklch(0.74 0.16 52);
 
@@ -223,6 +225,25 @@
     animation-timeline: scroll(root);
     animation-range: 0 64px;
   }
+}
+
+/* Native <details> disclosure ("Show N more"). The animaxxing `disclosure` recipe done in CSS, as that
+   recipe advises where ::details-content can animate: height 0 ↔ auto, 0.3s power2.inOut, clipped
+   while it moves. Browsers without ::details-content or interpolate-size simply open and close. */
+@supports (interpolate-size: allow-keywords) {
+  .disclosure { interpolate-size: allow-keywords; }
+  .disclosure::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.3s cubic-bezier(0.455, 0.03, 0.515, 0.955),
+      content-visibility 0.3s allow-discrete;
+  }
+  .disclosure[open]::details-content { block-size: auto; }
+}
+/* The global reduced-motion rule targets elements; this pseudo-element needs its own. */
+@media (prefers-reduced-motion: reduce) {
+  .disclosure::details-content { transition: none; }
 }
 
 /* ------------------------------------------------------------- data viz */

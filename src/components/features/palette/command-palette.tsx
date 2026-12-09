@@ -89,7 +89,9 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           run: () => go("/#skills"),
         })),
       ),
-      ...Object.entries(site.sections).map(([id, s]): Item => ({
+      ...Object.entries(site.sections)
+        .filter(([id]) => id !== "tools") // Tools hidden for now: remove this line to show it again
+        .map(([id, s]): Item => ({
         id: `nav:${id}`,
         group: "Navigate",
         label: s.nav,
@@ -97,7 +99,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
         icon: <Hash />,
         run: () => go(s.href),
       })),
-      { id: "nav:stats", group: "Navigate", label: "Performance stats", hint: "/stats", keywords: ["web vitals", "bundle", "lighthouse"], icon: <Hash />, run: () => go("/stats") },
       { id: "act:copy-email", group: "Actions", label: "Copy email address", hint: profile.email, keywords: ["contact", "mail"], icon: <Mail />, run: () => void navigator.clipboard.writeText(profile.email) },
       ...profile.links
         .filter((l) => l.href.startsWith("http"))

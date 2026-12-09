@@ -137,6 +137,12 @@ export const experienceSchema = z
     highlights: z.array(nonEmpty),
     /** Page-only grouping. The résumé keeps the flat `highlights` list. */
     groups: z.array(z.object({ label: nonEmpty, highlights: z.array(nonEmpty).min(1) })).min(1).optional(),
+    /**
+     * Page-only: phrases the homepage sets in full contrast, so a skimmer catches every outcome.
+     * Outcomes only (not constraints or timings). Each must appear verbatim in `summary` or a highlight;
+     * the text itself stays plain for the résumé and the Ask agent.
+     */
+    results: z.array(nonEmpty).optional(),
     stack: z.array(nonEmpty),
   })
   .refine((e) => e.end === "present" || e.start <= e.end, {
@@ -280,14 +286,6 @@ export const diagramSchema = z
 const placement = z.enum(["architecture", "decision", "outcome"]);
 
 export const blockSchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("code-playground"),
-    placement,
-    title: nonEmpty,
-    description: z.string().optional(),
-    language: z.enum(["javascript"]),
-    code: nonEmpty,
-  }),
   z.object({ type: z.literal("flow"), placement, flow: flowSchema }),
   z.object({
     type: z.literal("metrics"),
@@ -323,7 +321,7 @@ export const projectSchema = z.object({
 /* ----------------------------------------------------------------------- site */
 
 const sectionCopy = z.object({
-  /** Short label for the header nav and command palette. */
+  /** Short label for the header nav and section rail. */
   nav: nonEmpty,
   eyebrow: nonEmpty,
   title: nonEmpty,
@@ -342,8 +340,29 @@ export const toolSchema = z.object({
   links: z.array(z.object({ label: nonEmpty, href })),
 });
 
+/* -------------------------------------------------------------------- stories */
+
+/**
+ * Intents the /ask agent recognises. A story listing an intent is the first
+ * answer for questions with that intent.
+ */
+export const storyIntents = ["why-fde", "strengths", "customer", "ai", "working-style"] as const;
+
+/** Longer answers in my own words, for the /ask agent. Written from data/info.md. */
+export const storySchema = z.object({
+  id: slug,
+  title: nonEmpty,
+  intents: z.array(z.enum(storyIntents)),
+  /** Extra search terms that don't appear in the answer text. */
+  tags: z.array(nonEmpty),
+  /** One sentence or short paragraph per entry; the first one is the lead. */
+  answer: z.array(nonEmpty).min(1),
+  links: z.array(z.object({ label: nonEmpty, href })),
+});
+
 export const siteSchema = z.object({
   sections: z.object({
+    ask: sectionCopy,
     work: sectionCopy,
     tools: sectionCopy,
     metrics: sectionCopy,
@@ -373,4 +392,6 @@ export type DiagramNode = Diagram["nodes"][number];
 export type Block = z.infer<typeof blockSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Tool = z.infer<typeof toolSchema>;
+export type Story = z.infer<typeof storySchema>;
+export type StoryIntent = (typeof storyIntents)[number];
 export type Site = z.infer<typeof siteSchema>;

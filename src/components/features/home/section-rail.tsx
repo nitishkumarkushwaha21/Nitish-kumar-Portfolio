@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Icon } from "@/components/ui/icon";
+import { profile } from "@/content/profile";
 import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
@@ -112,8 +114,8 @@ export function SectionRail({ role }: { role: "sde" | "fde" }) {
   };
 
   return (
-    <nav aria-label="On this page" className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col border-r border-border px-2 py-5 lg:flex lg:px-4 lg:py-8">
-      <div className="relative min-h-0 flex-1">
+    <div className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col border-r border-border px-2 pt-5 lg:flex lg:px-4 lg:pt-10">
+      <nav aria-label="On this page" className="relative">
         <span aria-hidden="true" className="absolute top-0 bottom-0 left-[7px] w-px bg-border lg:left-2" />
         <span
           ref={fillRef}
@@ -126,7 +128,7 @@ export function SectionRail({ role }: { role: "sde" | "fde" }) {
           aria-hidden="true"
           className="absolute top-0 left-[4px] size-1.5 rounded-full bg-accent opacity-0 lg:left-[5px]"
         />
-        <ol ref={listRef} className="flex h-full flex-col justify-evenly">
+        <ol ref={listRef} className="flex flex-col gap-3">
           {sectionLinks.map((item) => {
             const current = active === item.id;
             return (
@@ -150,7 +152,30 @@ export function SectionRail({ role }: { role: "sde" | "fde" }) {
             );
           })}
         </ol>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Pinned to the rail's foot: where to find him. No résumé here: the navbar and the hero already link it. */}
+      <ul aria-label="Profiles" className="mt-auto flex flex-col gap-0.5 border-t border-border pt-4 pb-6">
+        {RAIL_LINKS.map((l) => {
+          const external = l.href.startsWith("http");
+          return (
+            <li key={l.id}>
+              <a
+                href={l.href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noreferrer" : undefined}
+                className="flex items-center gap-2 rounded-md py-1 pr-1 pl-4 text-[13px] text-fg-muted transition-colors hover:text-fg lg:pl-5"
+              >
+                <Icon name={l.icon} size={14} className="shrink-0 text-fg-subtle" />
+                <span className="truncate">{l.label}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
+
+const RAIL_LINK_IDS = ["github", "linkedin", "leetcode", "email"] as const;
+const RAIL_LINKS = RAIL_LINK_IDS.map((id) => profile.links.find((l) => l.id === id)).filter((l) => !!l);

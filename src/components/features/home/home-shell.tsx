@@ -17,7 +17,7 @@ export function HomeShell({ initialRole, children }: { initialRole: ResumeRoleId
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[12.5rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 lg:grid-cols-[var(--rail-w)_minmax(0,1fr)]">
       <SectionRail role={role} />
       <div className="min-w-0">
         <Hero role={role} onRole={selectRole} />

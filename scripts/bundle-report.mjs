@@ -1,7 +1,7 @@
 /**
  * Runs after `next build`: computes gzipped first-load JS for every page route
- * from Next's own build manifests, writes public/build-stats.json (rendered on
- * /stats), and FAILS the build if any route exceeds the budget.
+ * from Next's own build manifests, prints them, and FAILS the build if any
+ * route exceeds the budget.
  *
  * First-load = root main files + the root layout's chunks + the page's chunks
  * (polyfills excluded — they're `nomodule`, never loaded by modern browsers).
@@ -9,7 +9,7 @@
  * prints, which leaves out the root layout's client chunks even though every
  * page downloads them.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -17,7 +17,6 @@ const BUDGET_KB = 300;
 const next = join(process.cwd(), ".next");
 const appManifest = JSON.parse(readFileSync(join(next, "app-build-manifest.json"), "utf8"));
 const buildManifest = JSON.parse(readFileSync(join(next, "build-manifest.json"), "utf8"));
-const { version: nextVersion } = JSON.parse(readFileSync(join(process.cwd(), "node_modules/next/package.json"), "utf8"));
 
 const sizeCache = new Map();
 function size(file) {
@@ -43,16 +42,6 @@ const routes = Object.keys(appManifest.pages)
   })
   .sort((a, b) => b.firstLoadKb - a.firstLoadKb);
 
-const sharedGzip = [...shared].reduce((n, f) => n + size(f).gzip, 0);
-const report = {
-  generatedAt: new Date().toISOString(),
-  nextVersion,
-  budgetKb: BUDGET_KB,
-  routes,
-  shared: { kb: kb(sharedGzip), files: shared.size },
-};
-writeFileSync(join(process.cwd(), "public", "build-stats.json"), `${JSON.stringify(report, null, 2)}\n`);
-
 console.log(`\nFirst-load JS (gzip) · budget ${BUDGET_KB} KB`);
 for (const r of routes) {
   const bar = "█".repeat(Math.round((r.firstLoadKb / BUDGET_KB) * 30)).padEnd(30, "·");
@@ -64,4 +53,4 @@ if (over.length) {
   console.error(`\n✖ Performance budget exceeded: ${over.map((r) => `${r.route} (${r.firstLoadKb} KB)`).join(", ")}\n`);
   process.exit(1);
 }
-console.log(`✓ All routes within budget — wrote public/build-stats.json\n`);
+console.log(`✓ All routes within budget\n`);

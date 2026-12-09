@@ -44,6 +44,8 @@ Cross-file references are checked too (metric ids used by the dashboard and case
 
 **Replace the résumé** at `public/sample-resume.pdf` (or point `profile.resume.href` elsewhere).
 
+The SDE and FDE résumé PDFs are generated from editable XeLaTeX sources in `scripts/resume-sde.tex` and `scripts/resume-fde.tex`. After installing XeLaTeX, run `npm run resume:build` to rebuild both files in `public/`.
+
 **Re-theme** by changing one line in `src/app/globals.css`:
 
 ```css
@@ -140,7 +142,7 @@ src/
     ui/                     shadcn primitives (Button, Badge, Tabs, Input, …)
     motion/                 MotionProvider (LazyMotion + MotionConfig)
     features/               hero, diagram, case-study, work, metrics, charts, live,
-                            palette, terminal, playground, skills, experience, contact, stats, shell
+                            palette, terminal, playground, skills, experience, contact, shell
   content/                  typed, validated content (the only place personal data lives)
   lib/                      diagram layout, integrations, terminal engine, theme, formatting
 scripts/                    content check, bundle budget, cover generator, font subsetting
@@ -157,13 +159,12 @@ scripts/                    content check, bundle budget, cover generator, font 
 
 ## Performance, measured
 
-`npm run build` ends with `scripts/bundle-report.mjs`. It computes gzipped first-load JS per route from Next's manifests, **including the root layout's chunks** (stricter than the column `next build` prints), writes `public/build-stats.json` for `/stats`, and **fails the build** above 300 KB.
+`npm run build` ends with `scripts/bundle-report.mjs`. It computes gzipped first-load JS per route from Next's manifests, **including the root layout's chunks** (stricter than the column `next build` prints), prints it, and **fails the build** above 300 KB.
 
 | Route | First-load JS (gzip) |
 |---|---|
 | `/` | 199.9 KB |
 | `/work/[slug]` | 192.5 KB |
-| `/stats` | 142.5 KB |
 
 Kept off the critical path: the command palette, terminal, case-study overlay, Monaco, GSAP and Framer's layout engine are all separate chunks, loaded on intent (hover/focus) or when visible. Fonts are self-hosted variable Geist, subset to Latin + UI symbols (`scripts/subset-fonts.sh`, 140 KB → 74 KB), with size-adjusted fallbacks. CSS is inlined. Below-the-fold sections are separate Suspense boundaries, so React hydrates them in chunks rather than in one long task.
 
@@ -171,12 +172,10 @@ Lighthouse (local production build, Lighthouse 12):
 
 | | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|
-| Desktop (`/`, `/work/atlas`, `/stats`) | 100 | 100 | 100 | 100* |
+| Desktop (`/`, `/work/atlas`) | 100 | 100 | 100 | 100* |
 | Mobile, simulated slow 4G + 4× CPU | 91–93 | 100 | 100 | 100* |
 
 \*SEO reads 66–69 while `isSample` is true, because sample content is deliberately `noindex`; the only failing audit is `is-crawlable`. CLS is 0 on every route. On mobile, the simulated LCP (~2.9 s, while the observed LCP is ~130 ms after first byte) is dominated by downloading the ~200 KB of JS on a simulated 1.6 Mbps link. Getting to 100 there would mean moving the hero's scroll animation off Framer to CSS scroll-driven animations.
-
-`/stats` shows your own visit's Core Web Vitals (via `useReportWebVitals`, stored only in `sessionStorage`) and the table above from the latest build.
 
 ## Known limitations
 

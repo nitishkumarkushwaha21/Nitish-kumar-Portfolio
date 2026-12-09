@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dayKey, longestStreak, sampleCalendar, seeded } from "./sample";
+import { dayKey, longestStreak } from "./sample";
 import { defineIntegration, type DayCount } from "./types";
 
 export type LeetCodeData = {
@@ -66,21 +66,10 @@ function denseCalendar(sparse: Record<string, number>): DayCount[] {
   });
 }
 
-const FALLBACK_AS_OF = "2026-09-01";
-
-function sampleHistory() {
-  const rand = seeded(7);
-  let rating = 1480;
-  return Array.from({ length: 52 }, (_, i) => {
-    rating = Math.round(rating + (rand() - 0.38) * 55);
-    const d = new Date(Date.UTC(2025, 8, 7));
-    d.setUTCDate(d.getUTCDate() + i * 7);
-    return { date: d.toISOString().slice(0, 10), rating, title: `Weekly Contest ${400 + i}` };
-  });
-}
-
-const history = sampleHistory();
-const calendar = sampleCalendar(FALLBACK_AS_OF, 21);
+// Fallback = only the figures on the résumé (430+ solved, 1,799 rating, 40+ contests).
+// No difficulty split, rating history, or calendar is on record, so those stay empty
+// and the panel hides their charts instead of drawing invented data.
+const FALLBACK_AS_OF = "2026-12-05";
 
 export const leetcode = defineIntegration<{ username: string }, LeetCodeData>({
   id: "leetcode",
@@ -88,14 +77,14 @@ export const leetcode = defineIntegration<{ username: string }, LeetCodeData>({
   revalidate: 3600,
   fallbackAsOf: FALLBACK_AS_OF,
   fallback: {
-    username: "sample",
-    solved: { easy: 182, medium: 261, hard: 64, total: 507 },
-    available: { easy: 880, medium: 1860, hard: 830 },
-    ranking: 98_412,
-    contest: { rating: history.at(-1)!.rating, attended: history.length, topPercentage: 9.8, history },
-    calendar,
-    activeDays: calendar.filter((d) => d.count > 0).length,
-    longestStreak: longestStreak(calendar),
+    username: "nitishkumarkushwaha",
+    solved: { easy: 0, medium: 0, hard: 0, total: 430 },
+    available: { easy: 0, medium: 0, hard: 0 },
+    ranking: null,
+    contest: { rating: 1799, attended: 40, topPercentage: null, history: [] },
+    calendar: [],
+    activeDays: 0,
+    longestStreak: 0,
   },
   async fetch({ username }, signal) {
     const res = await fetch("https://leetcode.com/graphql", {

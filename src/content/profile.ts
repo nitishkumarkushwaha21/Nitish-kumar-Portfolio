@@ -4,7 +4,7 @@ export const profile = {
   isSample: false,
   name: "Nitish Kumar Kushwaha",
   initials: "NK",
-  role: "SDE + AI · Forward Deployed Engineer · Product",
+  role: "Full-stack AI Engineer · Forward Deployed Engineer",
   tagline: "Reduce it to a reproducible case. Find the failing boundary. Then change code.",
   location: "India · open to relocation",
   availability: "Open to full-time roles",

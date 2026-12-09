@@ -18,6 +18,9 @@ export default function NotFound() {
             <Button asChild variant="primary">
               <Link href="/">Back home</Link>
             </Button>
+            <Button asChild variant="secondary">
+              <Link href="/contact">Contact</Link>
+            </Button>
             <PaletteHint label="Search instead" />
           </div>
         </div>

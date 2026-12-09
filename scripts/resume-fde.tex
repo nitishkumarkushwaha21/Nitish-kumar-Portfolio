@@ -1,0 +1,86 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.56in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\setmainfont{Arial}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{accent}{HTML}{147D83}
+\definecolor{muted}{HTML}{4B5B68}
+\hypersetup{colorlinks=true,urlcolor=accent}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{leftmargin=1.15em,itemsep=1.4pt,topsep=2pt,parsep=0pt}
+\linespread{1.04}
+
+\newcommand{\cvsection}[1]{%
+  \vspace{4pt}{\color{navy}\bfseries\MakeUppercase{#1}}\par
+  \vspace{1pt}{\color{accent}\rule{\linewidth}{0.7pt}}\vspace{2pt}
+}
+\newcommand{\entry}[3]{%
+  \noindent\textbf{#1}\hfill{\small\color{muted}#2}\par
+  {\small\color{muted}\textit{#3}}\par
+}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries\color{navy}Nitish Kumar Kushwaha}\par
+  \vspace{2pt}{\large\bfseries\color{accent}Forward Deployed Engineer · Applied AI \& Integrations}\par
+  \vspace{4pt}\small
+  \href{mailto:nitish.kumar.cse2026@gmail.com}{nitish.kumar.cse2026@gmail.com}
+  \quad|\quad +91 8318153677
+  \quad|\quad \href{https://www.linkedin.com/in/nitishkumar2026/}{LinkedIn}
+  \quad|\quad \href{https://github.com/nitishkumarkushwaha21}{GitHub}
+  \quad|\quad \href{https://leetcode.com/u/nitishkumarkushwaha/}{LeetCode}\par
+  \vspace{2pt}\color{muted}India · Open to relocation · Open to full-time roles
+\end{center}
+
+\cvsection{Summary}
+Engineer who turns customer requirements into production integrations and AI workflows. Experienced in discovery, rapid proof-of-concepts, full-stack delivery, deployment, and debugging across system boundaries.
+
+\cvsection{Experience}
+\entry{Software Developer 1 · Bigintsolutions}{May 2026 -- Present}{Remote}
+\begin{itemize}
+  \item Joined client discussions and built proof-of-concepts; evaluated ElevenLabs and OpenAI transcription for a voice-ordering workflow with recognition errors.
+  \item Built geo-priced Razorpay/Cashfree checkout with server-side price resolution; the website processed INR 10L+ in payments.
+  \item Shipped Cashfree in one day for a festive launch. A minimal raw-API reproduction isolated a gateway-side failure; the provider fixed it the next day without application-code changes.
+  \item Automated Razorpay-to-Zoho Books invoicing for domestic and international payments, including GST handling, with Zoho Flow and self-hosted n8n.
+  \item Traced AI onboarding failures across Datadog, logs, and MongoDB to duplicate sessions, inconsistent IDs, and request timeouts; fixed session consistency, saved-data recovery, and long-running work.
+  \item Deployed and maintained company websites; the marketing site generated its first corporate lead within 3 days. Built a video-editing workflow that reduced editing time from 6–8 hours to 2–3 hours.
+\end{itemize}
+
+\entry{MERN Stack Intern · NexisparkX Technologies}{Apr 2026 -- May 2026}{Remote}
+\begin{itemize}
+  \item Migrated a production database from Supabase to MongoDB with zero data loss and built the platform's admin dashboard.
+\end{itemize}
+
+\entry{Full Stack Developer Intern · Reelife Private Limited}{Jun 2025 -- Aug 2025}{Remote}
+\begin{itemize}
+  \item Delivered 10+ production React components and Node.js/Express API routes for an internal e-commerce platform.
+\end{itemize}
+
+\cvsection{Selected Projects}
+\textbf{Job search automation}\hfill{\small\color{muted}n8n, Docker, Gemini, Google Sheets, Telegram}
+\begin{itemize}
+  \item Built a self-hosted workflow to filter and organize job posts; reduced batch processing from 3–4 hours to about 30 minutes.
+\end{itemize}
+\textbf{OpenClaw · Natural-language database assistant}\hfill{\small\color{muted}MongoDB MCP, Telegram}
+\begin{itemize}
+  \item Connected Telegram questions to MongoDB operations through MCP tools and returned relevant profile information.
+\end{itemize}
+
+\cvsection{Education}
+\textbf{B.Tech, Computer Science and Engineering}\hfill{\small\color{muted}2022 -- 2026}\\
+Indian Institute of Information Technology, Ranchi \hfill CGPA: 7.83\\
+{\small Anthropic certification: Building with the Claude API}
+
+\cvsection{Skills}
+\textbf{Customer integrations:} REST APIs, webhooks, Razorpay, Cashfree, Zoho Books, Zoho Flow, n8n\\
+\textbf{Applied AI:} Claude API, OpenAI APIs, RAG, MCP, transcription evaluation\\
+\textbf{Full stack:} TypeScript, React, Next.js, Node.js, Express\\
+\textbf{Production:} Docker, AWS EC2, Datadog, PostHog, MongoDB, PostgreSQL
+\end{document}

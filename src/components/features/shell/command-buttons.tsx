@@ -34,7 +34,7 @@ export function CommandButtons() {
         <span className="sr-only sm:not-sr-only">Search</span>
         <span className="sr-only"> (command palette)</span>
         {/* Fixed width: "⌘ K" becomes "Ctrl K" after hydration on non-Apple platforms — no shift. */}
-        <Kbd aria-hidden="true" className="hidden w-11 sm:inline-flex">
+        <Kbd aria-hidden="true" className="hidden w-[3.25rem] sm:inline-flex">
           {mod} K
         </Kbd>
       </Button>
@@ -48,7 +48,7 @@ export function PaletteHint({ label }: { label: string }) {
   return (
     <Button variant="ghost" onPointerEnter={loadPalette} onFocus={loadPalette} onClick={() => emit("palette:open")}>
       {label}
-      <Kbd aria-hidden="true" className="w-11">
+      <Kbd aria-hidden="true" className="w-[3.25rem]">
         {mod} K
       </Kbd>
     </Button>

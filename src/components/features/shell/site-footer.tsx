@@ -25,23 +25,11 @@ export function SiteFooter() {
                 <Icon name={l.icon} />
               </a>
             ))}
-          {profile.links
-            .filter((l) => l.id === "resume-sde" || l.id === "resume-fde")
-            .map((l) => (
-              <a
-                key={l.id}
-                href={l.href}
-                className="rounded-md px-2.5 py-1.5 font-mono text-xs text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
-              >
-                {l.id === "resume-sde" ? "SDE résumé" : "FDE résumé"}
-              </a>
-            ))}
           {(
             [
-              ["/tools", "Tools"],
+              // ["/tools", "Tools"], // Tools hidden for now
               ["/resume", "Résumé"],
               ["/contact", "Contact"],
-              ["/stats", "Stats"],
             ] as const
           ).map(([href, label]) => (
             <Link

@@ -3,6 +3,14 @@ import type { Site } from "./schema";
 /** Section copy. Not personal, but kept here so wording never lives in JSX. */
 export const site = {
   sections: {
+    ask: {
+      nav: "Ask",
+      href: "/ask",
+      eyebrow: "Retrieval agent",
+      title: "Ask about Nitish's work",
+      description:
+        "A small retrieval agent over this site's content. It answers only from what's on record and links every source. It runs in your browser, with no AI model.",
+    },
     work: {
       nav: "Work",
       href: "/#work",
@@ -38,7 +46,7 @@ export const site = {
       href: "/resume",
       eyebrow: "Résumé",
       title: "Résumé",
-      description: "SDE and FDE, from the same record. Download the PDF for the role you are hiring.",
+      description: "A focused view of shipped work, selected for the role you're reviewing.",
     },
     contact: {
       nav: "Contact",

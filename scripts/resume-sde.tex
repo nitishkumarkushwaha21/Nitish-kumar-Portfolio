@@ -1,0 +1,88 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.56in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\setmainfont{Arial}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{accent}{HTML}{147D83}
+\definecolor{muted}{HTML}{4B5B68}
+\hypersetup{colorlinks=true,urlcolor=accent}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{leftmargin=1.15em,itemsep=1.4pt,topsep=2pt,parsep=0pt}
+\linespread{1.04}
+
+\newcommand{\cvsection}[1]{%
+  \vspace{4pt}{\color{navy}\bfseries\MakeUppercase{#1}}\par
+  \vspace{1pt}{\color{accent}\rule{\linewidth}{0.7pt}}\vspace{2pt}
+}
+\newcommand{\entry}[3]{%
+  \noindent\textbf{#1}\hfill{\small\color{muted}#2}\par
+  {\small\color{muted}\textit{#3}}\par
+}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries\color{navy}Nitish Kumar Kushwaha}\par
+  \vspace{2pt}{\large\bfseries\color{accent}Full-Stack AI Engineer}\par
+  \vspace{4pt}\small
+  \href{mailto:nitish.kumar.cse2026@gmail.com}{nitish.kumar.cse2026@gmail.com}
+  \quad|\quad +91 8318153677
+  \quad|\quad \href{https://www.linkedin.com/in/nitishkumar2026/}{LinkedIn}
+  \quad|\quad \href{https://github.com/nitishkumarkushwaha21}{GitHub}
+  \quad|\quad \href{https://leetcode.com/u/nitishkumarkushwaha/}{LeetCode}\par
+  \vspace{2pt}\color{muted}India · Open to relocation · Open to full-time roles
+\end{center}
+
+\cvsection{Summary}
+Full-stack engineer building production web platforms and applied AI workflows across frontend, backend, and integrations. Owns delivery from investigation and implementation through deployment and production debugging.
+
+\cvsection{Experience}
+\entry{Software Developer 1 · Bigintsolutions}{May 2026 -- Present}{Remote}
+\begin{itemize}
+  \item Rebuilt learn.approachable.dev from a landing page into a learning platform with a dashboard, video player, and progress tracking; the company marketing site generated its first corporate lead within 3 days.
+  \item Integrated Razorpay and Cashfree across web and mobile with server-side, country-based pricing; the website processed INR 10L+ in payments.
+  \item Diagnosed AI-chat onboarding failures across Datadog replays, backend logs, and MongoDB; fixed duplicate session creation, session-ID mismatches, saved-data recovery, and work exceeding Heroku's request limit.
+  \item Shipped frontend and admin features for Haziram, serving 4,000+ workers across 200+ companies, and owned Datadog monitoring.
+\end{itemize}
+
+\entry{MERN Stack Intern · NexisparkX Technologies}{Apr 2026 -- May 2026}{Remote}
+\begin{itemize}
+  \item Migrated a production database from Supabase to MongoDB with zero data loss and built the platform's admin dashboard.
+\end{itemize}
+
+\entry{Full Stack Developer Intern · Reelife Private Limited}{Jun 2025 -- Aug 2025}{Remote}
+\begin{itemize}
+  \item Delivered 10+ production React components and Node.js/Express API routes for an internal e-commerce platform.
+\end{itemize}
+
+\cvsection{Selected Projects}
+\textbf{AlgoNote · AI DSA revision platform}\hfill{\small\color{muted}React, Node.js, PostgreSQL, MongoDB, Docker, AWS}
+\begin{itemize}
+  \item Architected 3 backend services behind an API gateway with 33 REST endpoints; built YouTube-to-revision-sheet and one-click LeetCode imports.
+\end{itemize}
+\textbf{Veda AI · AI question-paper generator}\hfill{\small\color{muted}Next.js, Express, MongoDB, BullMQ, Redis}
+\begin{itemize}
+  \item Built asynchronous paper generation with background workers and real-time progress updates over Socket.io.
+\end{itemize}
+
+\cvsection{Education}
+\textbf{B.Tech, Computer Science and Engineering}\hfill{\small\color{muted}2022 -- 2026}\\
+Indian Institute of Information Technology, Ranchi \hfill CGPA: 7.83\\
+{\small Anthropic certification: Building with the Claude API}
+
+\cvsection{Skills}
+\textbf{Languages:} TypeScript, JavaScript, Python, SQL, C++\\
+\textbf{Full stack:} React, Next.js, Node.js, Express, REST APIs\\
+\textbf{Backend \& data:} PostgreSQL, MongoDB, Redis, BullMQ, Docker, AWS EC2\\
+\textbf{Applied AI:} Claude API, RAG, MCP, OpenRouter\\
+\textbf{Production:} Datadog, PostHog, Vercel, GitHub
+
+\vfill
+{\small\color{muted}LeetCode: 430+ problems solved · 1,799 rating · 40+ contests}
+\end{document}

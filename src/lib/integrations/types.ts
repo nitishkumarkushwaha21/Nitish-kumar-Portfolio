@@ -8,6 +8,8 @@ export type Integration<Config, Data> = {
   label: string;
   /** Seconds between refreshes (Next data cache). */
   revalidate: number;
+  /** Part of the cache key. Bump it when `Data` changes shape, so entries cached in the old shape are never served. */
+  version?: number;
   /** Throw on any failure — the runner turns throws into the fallback. */
   fetch: (config: Config, signal: AbortSignal) => Promise<Data>;
   fallback: Data;

@@ -9,8 +9,10 @@ export function ThemeToggle() {
   const next = theme === "light" ? "dark" : "light";
   return (
     <Button
-      variant="ghost"
+      // Bordered like the Search button beside it, so the pair reads as one group and the header's right edge is visible.
+      variant="secondary"
       size="icon-sm"
+      className="text-fg-muted hover:text-fg"
       aria-label={theme ? `Switch to ${next} theme` : "Toggle theme"}
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect();

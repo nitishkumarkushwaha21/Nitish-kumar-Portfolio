@@ -45,7 +45,7 @@ export const projects = [
         caption: "Checkout reaches Razorpay first. That charge fails, and the same request arcs across to Cashfree.",
       },
       decision: {
-        title: "A bare HTML page to get our code out of the way",
+        title: "A bare HTML page to rule out the app's code",
         body: "The Cashfree integration was done, and every test payment still failed. Logs, a debug run, and the docs didn't show a bug in our code. We were on Cashfree's 2023 API. I built a minimal HTML page that called Cashfree's checkout directly, across API versions including the latest. Those payments failed too, so the fault was inside the gateway. I emailed Cashfree that evening. They confirmed a fix on their side the next day. Payments worked with no application code change.",
       },
       tradeoff: {

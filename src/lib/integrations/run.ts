@@ -35,7 +35,7 @@ export async function runIntegration<C, D>(
         return fallback(reason);
       }
     },
-    ["integration", integration.id, JSON.stringify(config)],
+    ["integration", integration.id, `v${integration.version ?? 1}`, JSON.stringify(config)],
     { revalidate: integration.revalidate, tags: [`integration:${integration.id}`] },
   );
   return cached();

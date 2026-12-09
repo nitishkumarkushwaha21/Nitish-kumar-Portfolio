@@ -35,7 +35,7 @@ export function ContactSection() {
           </div>
           <ul className="mt-4 flex flex-col">
             {profile.links
-              .filter((l) => !l.href.startsWith("mailto:"))
+              .filter((l) => !l.href.startsWith("mailto:") && !l.id.startsWith("resume-"))
               .map((l) => (
                 <li key={l.id}>
                   <a

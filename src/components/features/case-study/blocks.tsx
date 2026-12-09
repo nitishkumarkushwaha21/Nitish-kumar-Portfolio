@@ -1,6 +1,5 @@
 import { FlowDiagram } from "@/components/features/metrics/flow-diagram";
 import { MetricGrid } from "@/components/features/metrics/metric-card";
-import { CodePlayground } from "@/components/features/playground/code-playground";
 import { metrics } from "@/content/metrics";
 import type { Block } from "@/content/schema";
 
@@ -21,8 +20,6 @@ export function CaseStudyBlocks({ blocks, placement }: { blocks: readonly Block[
                 <MetricGrid metrics={block.metricIds.flatMap((id) => metrics.filter((m) => m.id === id))} />
               </div>
             );
-          case "code-playground":
-            return <CodePlayground key={i} title={block.title} description={block.description} initialCode={block.code} />;
         }
       })}
     </div>

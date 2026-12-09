@@ -7,8 +7,12 @@ export type GitHubData = {
   totalContributions: number;
   calendar: DayCount[];
   pinned: { name: string; description: string | null; url: string; stars: number; language: string | null }[];
-  /** Share of bytes across owned, non-fork repos; top 5 + "Other". */
+  /** "pinned" = the profile's pinned repos (token path); "recent" = most recently pushed (public path). */
+  reposKind: "pinned" | "recent";
+  /** Share across owned, non-fork repos; top 5 + "Other". */
   languages: { name: string; share: number }[];
+  /** "bytes" = by code size (token path); "repos" = by each repo's primary language (public path). */
+  languageBasis: "bytes" | "repos";
   followers: number;
   publicRepos: number;
 };
@@ -72,6 +76,8 @@ export const github = defineIntegration<{ username: string }, GitHubData>({
   id: "github",
   label: "GitHub",
   revalidate: 3600,
+  // v2: added reposKind and languageBasis.
+  version: 2,
   fallbackAsOf: FALLBACK_AS_OF,
   fallback: {
     username: "sample",
@@ -83,6 +89,8 @@ export const github = defineIntegration<{ username: string }, GitHubData>({
       { name: "ledger", description: "Idempotent payment webhooks → invoices.", url: "https://github.com/your-github/ledger", stars: 17, language: "JavaScript" },
       { name: "dotfiles", description: "Shell, editor and git config.", url: "https://github.com/your-github/dotfiles", stars: 6, language: "Shell" },
     ],
+    reposKind: "pinned",
+    languageBasis: "bytes",
     languages: [
       { name: "TypeScript", share: 0.58 },
       { name: "JavaScript", share: 0.17 },
@@ -96,7 +104,8 @@ export const github = defineIntegration<{ username: string }, GitHubData>({
   },
   async fetch({ username }, signal) {
     const token = process.env.GITHUB_TOKEN;
-    if (!token) throw new Error("GITHUB_TOKEN not set");
+    // No token: public endpoints only. Same panel, minus pinned repos and byte-level language stats.
+    if (!token) return fetchPublic(username, signal);
     const res = await fetch("https://api.github.com/graphql", {
       method: "POST",
       headers: { Authorization: `bearer ${token}`, "Content-Type": "application/json", "User-Agent": "portfolio-integration" },
@@ -118,9 +127,96 @@ export const github = defineIntegration<{ username: string }, GitHubData>({
       totalContributions: cal.totalContributions,
       calendar: cal.weeks.flatMap((w) => w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount }))),
       pinned: user.pinnedItems.nodes.map((r) => ({ name: r.name, description: r.description, url: r.url, stars: r.stargazerCount, language: r.primaryLanguage?.name ?? null })),
+      reposKind: "pinned",
       languages: topLanguages(bytes),
+      languageBasis: "bytes",
       followers: user.followers.totalCount,
       publicRepos: user.repositories.totalCount,
     };
   },
 });
+
+/* ------------------------------------------------------------ public path */
+// Unauthenticated REST allows 60 requests/hour per IP; with hourly revalidation this uses two.
+
+const restUserSchema = z.object({ followers: z.number(), public_repos: z.number() });
+const restReposSchema = z.array(
+  z.object({
+    name: z.string(),
+    description: z.string().nullable(),
+    html_url: z.string(),
+    stargazers_count: z.number(),
+    language: z.string().nullable(),
+    fork: z.boolean(),
+  }),
+);
+
+const PUBLIC_HEADERS = { "User-Agent": "portfolio-integration", Accept: "application/vnd.github+json" };
+
+async function getJson(url: string, signal: AbortSignal) {
+  const res = await fetch(url, { headers: PUBLIC_HEADERS, signal, cache: "no-store" });
+  if (!res.ok) throw new Error(`GitHub responded ${res.status}${res.status === 403 ? " (public rate limit)" : ""}`);
+  return res.json();
+}
+
+/**
+ * The calendar from github.com/users/:login/contributions, the same HTML fragment the profile page loads.
+ * Each day is a <td data-date id> with a <tool-tip for=id> reading "N contributions on …" or "No contributions on …".
+ * Not a documented API, so the shape is checked: if it drifts, this throws and the runner shows the fallback.
+ */
+async function getCalendar(username: string, signal: AbortSignal) {
+  const res = await fetch(`https://github.com/users/${encodeURIComponent(username)}/contributions`, {
+    headers: { "User-Agent": "portfolio-integration" },
+    signal,
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`GitHub contributions responded ${res.status}`);
+  const html = await res.text();
+
+  const dateById = new Map<string, string>();
+  for (const m of html.matchAll(/<td\b[^>]*>/g)) {
+    const tag = m[0];
+    const date = /data-date="(\d{4}-\d{2}-\d{2})"/.exec(tag)?.[1];
+    const id = /\bid="([^"]+)"/.exec(tag)?.[1];
+    if (date && id) dateById.set(id, date);
+  }
+  const days: DayCount[] = [];
+  for (const m of html.matchAll(/<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>\s*(\d+|No) contributions?\b/g)) {
+    const date = dateById.get(m[1]!);
+    if (date) days.push({ date, count: m[2] === "No" ? 0 : Number(m[2]) });
+  }
+  // A year is 365–371 cells; anything far off means the markup changed.
+  if (days.length < 300) throw new Error(`contributions calendar format changed (${days.length} days parsed)`);
+  days.sort((a, b) => a.date.localeCompare(b.date));
+
+  const stated = /([\d,]+)\s+contributions?\s+in the last year/.exec(html)?.[1];
+  const total = stated ? Number(stated.replace(/,/g, "")) : days.reduce((n, d) => n + d.count, 0);
+  return { days, total };
+}
+
+async function fetchPublic(username: string, signal: AbortSignal): Promise<GitHubData> {
+  const login = encodeURIComponent(username);
+  const [user, repos, cal] = await Promise.all([
+    getJson(`https://api.github.com/users/${login}`, signal).then((j) => restUserSchema.parse(j)),
+    getJson(`https://api.github.com/users/${login}/repos?per_page=100&type=owner&sort=pushed`, signal).then((j) => restReposSchema.parse(j)),
+    getCalendar(username, signal),
+  ]);
+
+  // Owned, non-fork repos; the profile-README repo (named after the user) isn't a project.
+  const own = repos.filter((r) => !r.fork && r.name.toLowerCase() !== username.toLowerCase());
+  const counts = new Map<string, number>();
+  for (const r of own) if (r.language) counts.set(r.language, (counts.get(r.language) ?? 0) + 1);
+
+  return {
+    username,
+    totalContributions: cal.total,
+    calendar: cal.days,
+    // Already sorted by last push: what he's working on now.
+    pinned: own.slice(0, 4).map((r) => ({ name: r.name, description: r.description, url: r.html_url, stars: r.stargazers_count, language: r.language })),
+    reposKind: "recent",
+    languages: topLanguages(counts),
+    languageBasis: "repos",
+    followers: user.followers,
+    publicRepos: user.public_repos,
+  };
+}

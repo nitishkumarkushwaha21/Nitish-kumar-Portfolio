@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 export type StoryId = "payments" | "onboarding" | "platform";
 
 const STORIES: { id: StoryId; label: string }[] = [
-  { id: "payments", label: "Payments" },
-  { id: "onboarding", label: "AI debugging" },
-  { id: "platform", label: "Platform" },
+  { id: "payments", label: "Payments outage" },
+  { id: "onboarding", label: "AI onboarding bug" },
+  { id: "platform", label: "Platform launch" },
 ];
 
 const DURATION = 9;
@@ -52,6 +52,11 @@ function band(t: number, enter: number, full: number, leave: number, gone: numbe
   return ramp(t, enter, full) * (1 - ramp(t, leave, gone));
 }
 
+/** Opacity for a node that already takes up layout space: never so faint it looks broken. */
+function visible(o: number) {
+  return 0.4 + 0.6 * o;
+}
+
 function beatFor(story: StoryId, t: number) {
   const beats = BEATS[story];
   let current = beats[0]!;
@@ -68,6 +73,7 @@ export function StoryPlayer({ story, onStory }: { story: StoryId; onStory: (id: 
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(true);
   const labelId = useId();
+  const headingId = `${labelId}-heading`;
 
   useEffect(() => {
     const el = root.current;
@@ -114,8 +120,14 @@ export function StoryPlayer({ story, onStory }: { story: StoryId; onStory: (id: 
 
   return (
     <div ref={root} className="flex min-w-0 flex-col gap-3">
+      <div>
+        <p id={headingId} className="text-sm font-medium text-fg">
+          Production stories
+        </p>
+        <p className="text-sm text-fg-muted">Three real incidents and launches, replayed.</p>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="Debug stories" className="flex rounded-lg border border-border bg-surface p-0.5">
+        <div role="tablist" aria-labelledby={headingId} className="flex flex-wrap rounded-lg border border-border bg-surface p-0.5">
           {STORIES.map((item) => {
             const selected = item.id === story;
             return (
@@ -169,11 +181,19 @@ export function StoryPlayer({ story, onStory }: { story: StoryId; onStory: (id: 
               : { rotateX: tilt.rotateX, rotateY: tilt.rotateY, transformStyle: "preserve-3d", transformOrigin: "center center" }
           }
         >
+          <div className="relative border-b border-border px-4 py-2.5">
+            <p className="min-h-[2lh] text-sm leading-relaxed text-fg" aria-live="polite">
+              {caption}
+            </p>
+            <div className="mt-2 h-px overflow-hidden bg-border">
+              <div className="h-px bg-accent" style={{ width: `${(reduced ? 1 : t) * 100}%` }} />
+            </div>
+          </div>
           <div
             role="tabpanel"
             id={`${labelId}-panel`}
             aria-labelledby={`${labelId}-${story}`}
-            className="relative min-h-72 p-4 sm:min-h-[26rem] sm:p-5"
+            className="relative min-h-72 p-4 sm:min-h-88 sm:p-5"
           >
             <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
             <div className="relative" aria-hidden="true">
@@ -181,14 +201,6 @@ export function StoryPlayer({ story, onStory }: { story: StoryId; onStory: (id: 
               {story === "onboarding" && <OnboardingFrame t={t} />}
               {story === "platform" && <PlatformFrame t={t} />}
             </div>
-          </div>
-          <div className="relative border-t border-border px-4 py-2.5">
-            <div className="mb-2 h-px overflow-hidden bg-border">
-              <div className="h-px bg-accent" style={{ width: `${(reduced ? 1 : t) * 100}%` }} />
-            </div>
-            <p className="text-sm leading-relaxed text-fg-muted" aria-live="polite">
-              {caption}
-            </p>
           </div>
         </m.div>
       </div>
@@ -274,9 +286,14 @@ function OnboardingFrame({ t }: { t: number }) {
   return (
     <div className="grid gap-3">
       <StageNode label="Onboarding chat" sub="finished" tone="ok" style={{ opacity: chat }} />
-      <div className={split > 0.05 ? "grid grid-cols-2 gap-2" : "grid gap-2"}>
+      <div className="grid grid-cols-2 gap-2">
         <StageNode label="Session A" sub="chat output saved here" style={{ opacity: Math.max(chat, split) }} />
-        <StageNode label="Session B" sub="duplicate" tone="err" style={{ opacity: split, maxHeight: split * 64, transform: `translateX(${(1 - split) * 12}px)` }} />
+        <StageNode
+          label="Session B"
+          sub="duplicate"
+          tone="err"
+          style={{ opacity: split, transform: `scale(${0.96 + 0.04 * split})`, transformOrigin: "left center" }}
+        />
       </div>
       <StageNode
         label="Profile API"
@@ -284,7 +301,7 @@ function OnboardingFrame({ t }: { t: number }) {
         tone={wrong > 0.4 ? "err" : "idle"}
         style={{ opacity: Math.max(chat, wrong) }}
       />
-      <div className="overflow-hidden rounded-lg border border-border bg-surface px-3 py-2" style={{ opacity: timer, maxHeight: timer * 64 }}>
+      <div className="overflow-hidden rounded-lg border border-border bg-surface px-3 py-2" style={{ opacity: timer > 0 ? visible(timer) : 0, maxHeight: timer * 64 }}>
         <div className="flex items-center justify-between font-mono text-[10px] text-fg-subtle">
           <span>Heroku request</span>
           <span className={seconds >= 30 ? "text-err" : undefined}>{seconds}s / 30s</span>
@@ -298,7 +315,7 @@ function OnboardingFrame({ t }: { t: number }) {
           <li
             key={item}
             className="rounded-md border border-border bg-surface px-3 py-1.5 text-sm"
-            style={{ opacity: ramp(t, 0.7 + index * 0.03, 0.78 + index * 0.03), transform: `translateY(${(1 - fixes) * 8}px)` }}
+            style={{ opacity: visible(ramp(t, 0.7 + index * 0.03, 0.78 + index * 0.03)), transform: `translateY(${(1 - fixes) * 8}px)` }}
           >
             {item}
           </li>
