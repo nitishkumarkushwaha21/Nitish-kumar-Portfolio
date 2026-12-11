@@ -42,7 +42,7 @@ const cases: Case[] = [
   { q: "Has he used MCP?", expect: ["project:openclaw", "skill:ai"] },
   { q: "Does he have experience with React Native?", expect: ["skill:product"] },
   { q: "Has he used AWS?", expect: ["skill:infra", "project:algonote"] },
-  { q: "How did he use n8n?", expect: ["skill:integrations", "project:payments", "project:job-search"] },
+  { q: "How did he use n8n?", expect: ["skill:integrations", "project:payments"] },
   { q: "Which databases has he used?", expect: ["skill:data"] },
   // experience and profile
   { q: "What internships has he done?", expect: ["role:nexisparkx", "role:reelife", "highlight:nexisparkx", "highlight:reelife"] },

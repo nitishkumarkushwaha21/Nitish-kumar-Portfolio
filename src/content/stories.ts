@@ -75,7 +75,7 @@ export const stories = [
       "His applied AI work spans production fixes, client evaluations, and his own projects.",
       "In production he fixed AI-chat onboarding (session concurrency and timeouts) and built a chat-based video editing tool that cut editing time from 6–8 hours to 2–3 hours.",
       "For a client he evaluated ElevenLabs against OpenAI transcription for voice food ordering. He has built a knowledge-base email assistant using RAG, and reusable AI coding skills for Claude Code and Cursor.",
-      "His own projects include Veda AI (LLM generation on a queue and worker), OpenClaw (a Telegram assistant that reaches MongoDB through MCP), and an n8n job-search automation with Gemini. He holds Anthropic's Building with the Claude API certification.",
+      "His own projects include Veda AI (LLM generation on a queue and worker), OpenClaw (a Telegram assistant that reaches MongoDB through MCP), and a local Telegram job filter that splits referral posts into cards. He holds Anthropic's Building with the Claude API certification.",
     ],
     links: [
       { label: "Veda AI", href: "/work/veda-ai" },
